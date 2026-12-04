@@ -4,9 +4,17 @@ Ghi lại thay đổi của website theo từng đợt, mới nhất ở trên. 
 
 **Quy ước:** phần “Chưa phát hành” là source local mới; bản online chỉ được cập nhật khi người dùng yêu cầu rõ ràng. Khi sửa tiếp, thêm mục mới vào phần này hoặc bổ sung đúng đợt liên quan.
 
-## Chưa phát hành — bản local
+## Đã xuất bản — GitHub Pages (04/12/2026)
 
-### Chuẩn bị triển khai GitHub Pages theo yêu cầu
+- Website: https://hungtvt2198.github.io/birthday-wish/
+- Repository: https://github.com/hungtvt2198/birthday-wish
+- Source đã build: `e3f2229854abef83a84845dd8cdc535d3504723e`; bản xuất bản ở nhánh `gh-pages`, commit `1a72678`.
+- GitHub Pages đã báo `built`; tiến trình “pages build and deployment” hoàn tất thành công.
+- Đã kiểm tra link online trên máy tính và điện thoại giả lập: HTTP 200, bánh 3D, hiệu ứng cháy, mở phong bì/thư và font hoạt động; nhạc tải từ đúng đường dẫn dự án (HTTP 206), không có lỗi JavaScript chưa xử lý hoặc tài nguyên 404.
+
+Các mục dưới ghi lại từng đợt chỉnh trước lần xuất bản này. Những ghi chú “chỉ local/chưa build online” mô tả trạng thái lúc chỉnh; toàn bộ đã được đưa vào lần triển khai GitHub Pages này.
+
+### Triển khai GitHub Pages theo yêu cầu
 
 - Chuẩn bị repository `hungtvt2198/birthday-wish`, source ở `main`, bản build ở `gh-pages`.
 - Thêm `vite.config.js` với `base: './'`; chuẩn hóa đường dẫn nhạc theo base để tránh lỗi 404 dưới `/birthday-wish/`.

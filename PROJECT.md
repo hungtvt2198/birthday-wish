@@ -99,6 +99,8 @@ Các ghi chép thiết kế và kiểm tra nằm ở `../docs/superpowers/` tron
 
 Theo yêu cầu triển khai GitHub: repository `hungtvt2198/birthday-wish` dùng `main` cho source và `gh-pages` cho nội dung build. Giữ định danh Sites cũ để tham chiếu; lần triển khai này dùng GitHub Pages.
 
+Đường link đã xuất bản và kiểm tra: **https://hungtvt2198.github.io/birthday-wish/**. Source: **https://github.com/hungtvt2198/birthday-wish**. Bản production dùng đường dẫn tài nguyên tương đối và tự ghép base cho nhạc; đã kiểm tra trực tiếp trên máy tính/điện thoại giả lập, không có lỗi 404.
+
 1. Sửa source và kiểm tra local.
 2. Người dùng chạy `npm run dev` để xem kết quả và yêu cầu chỉnh tiếp.
 3. Ghi mỗi đợt thay đổi vào `CHANGELOG.md`, ghi rõ phần nào còn ở local.
