@@ -1,0 +1,105 @@
+/* The experience fits the viewport; only a long letter scrolls inside its paper. */
+html, body, #app { width: 100%; height: 100%; overflow: hidden; }
+body { padding: 12px; }
+.gift-page {
+  height: calc(100svh - 24px); min-height: 0; max-width: 1600px;
+  display: grid; grid-template-rows: clamp(60px, 10svh, 96px) minmax(0, 1fr) 48px;
+}
+.page-header { height: 100%; padding-inline: 4%; }
+.experience {
+  width: 100%; max-width: none; min-height: 0; height: 100%;
+  padding: 0 2.5% 8px; margin: 0;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+}
+.greeting { padding: 12px 12px 12px 4%; min-width: 0; }
+.intro { margin-bottom: clamp(12px, 2.5svh, 28px); }
+h1 { font-size: clamp(2rem, min(4.1vw, 7svh), 4.2rem); margin-bottom: 20px; }
+.invitation { font-size: clamp(.72rem, 1.4svh, .9rem); margin-bottom: 20px; }
+.small-note { margin: 28px 0 0; }
+.gift-actions { min-height: 0; margin-top: 26px; }
+.gift-page:is([data-stage="ready"], [data-stage="burning"]) .gift-actions { display: none; }
+.envelope-dock { padding-top: 0; gap: 20px; }
+#envelope .envelope-paper { visibility: hidden; }
+.cake-stage { width: 100%; height: 100%; min-height: 0; margin: 0; }
+#cake { height: calc(100% - 58px); border-radius: 10%; }
+.cake-halo { width: min(95%, 73svh); max-height: calc(100% - 58px); left: 50%; top: 48%; transform: translate(-50%, -50%); }
+.cake-annotation { bottom: 18%; left: 0; font-size: clamp(.6rem, 1.4svh, .8rem); }
+#cake-annotation { white-space: pre-line; }
+.cake-hint { bottom: 30px; font-size: clamp(.62rem, 1.4svh, .8rem); padding-inline: 6px; }
+.cake-description { bottom: 8px; font-size: clamp(.55rem, 1.2svh, .7rem); }
+.date-tag { top: 2%; right: 4%; }
+.page-footer { height: 48px; padding: 10px 0; margin-inline: 4%; }
+.letter-dialog { max-height: 90svh; scrollbar-width: none; }
+.letter-dialog::-webkit-scrollbar { display: none; }
+.fallback-cake { border: 0; background: transparent; padding: 0; }
+.fallback-body { background: #9ecbdc; }
+
+/* Explicitly requested motion uses its own opt-out. Targeted overrides keep it visible
+   under the global reduced-motion reset, without changing other animations. */
+.gift-page[data-decorative-motion="true"] .date-tag { transform-origin: 50% -12px; animation: tag-sway var(--motion-dateTag-duration, 6s) ease-in-out infinite !important; }
+.gift-page[data-decorative-motion="true"] #envelope { animation: envelope-drift var(--motion-envelope-duration, 6s) ease-in-out infinite !important; }
+.gift-page[data-decorative-motion="true"] #envelope:is(:hover, :focus-visible),
+.gift-page[data-decorative-motion="true"].letter-open #envelope { animation-play-state: paused !important; }
+.gift-page[data-decorative-motion="true"] .doodle-spark { animation: star-breathe var(--motion-star-duration, 5.5s) ease-in-out infinite !important; }
+.gift-page[data-decorative-motion="true"] .cake-annotation { animation: note-drift var(--motion-annotation-duration, 7s) ease-in-out infinite !important; }
+.gift-page[data-decorative-motion="true"] .cake-annotation svg { transform-origin: 15% 80%; animation: arrow-sway var(--motion-arrow-duration, 6s) ease-in-out infinite !important; }
+@keyframes tag-sway { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
+@keyframes envelope-drift { 0%, 100% { translate: 0 0; rotate: -1deg; } 50% { translate: 0 -7px; rotate: 1deg; } }
+@keyframes star-breathe { 0%, 100% { rotate: -6deg; scale: .96; opacity: .72; } 50% { rotate: 7deg; scale: 1.08; opacity: 1; } }
+@keyframes note-drift { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes arrow-sway { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
+
+@media (max-width: 760px) and (orientation: portrait) {
+  body { padding: 8px; }
+  .gift-page { height: calc(100svh - 16px); grid-template-rows: 58px minmax(0, 1fr) 32px; }
+  .page-header { padding-inline: 5%; }
+  .experience { display: flex; flex-direction: column; align-items: stretch; padding: 4px 4% 0; gap: 0; }
+  .greeting { display: contents; }
+  .intro { flex: none; margin: 0 0 8px; font-size: .6rem; align-self: center; }
+  h1 { flex: none; font-size: clamp(1.6rem, min(6.8vw, 4.7svh), 2.8rem); line-height: 1.17; margin: 0 0 9px; }
+  .invitation { flex: none; font-size: .65rem; line-height: 1.6; margin: 0 0 8px; }
+  .recipient-note { flex: none; font-size: .64rem; }
+  .cake-stage { flex: 1 1 0; min-height: 0; width: 100%; height: auto; margin: 0; }
+  #cake { height: calc(100% - 46px); }
+  .cake-halo { width: min(100%, 45svh); }
+  .date-tag { width: 45px; padding: 5px 2px; top: 5%; right: 0; }
+  .date-tag-day { font-size: 1.2rem; }
+  .date-tag-month { font-size: .46rem; }
+  .cake-annotation { font-size: .55rem; bottom: 23%; left: -1%; }
+  .cake-annotation svg { width: 32px; left: 52px; }
+  .cake-hint { bottom: 24px; font-size: .58rem; line-height: 1.4; }
+  .cake-description { bottom: 6px; font-size: .5rem; }
+  .gift-actions { flex: none; margin: 4px 0; }
+  .envelope-dock { padding: 0; gap: 16px; }
+  #envelope { width: 110px; height: 70px; }
+  .envelope-caption { font-size: .9rem; }
+  .small-note { flex: none; margin: 3px 0 9px; font-size: .7rem; }
+  .page-footer { height: 32px; padding: 5px 0; font-size: .48rem; }
+  .doodle-spark { width: 26px; }
+  .doodle-heart { width: 26px; }
+}
+@media (max-height: 700px) {
+  .intro { margin-bottom: 8px; }
+  .invitation { margin-bottom: 10px; }
+  .small-note { display: none; }
+  .gift-actions { margin-top: 14px; }
+  .envelope-dock { gap: 14px; }
+  #envelope { width: 125px; height: 80px; }
+  .envelope-caption { font-size: .85rem; }
+}
+@media (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+  .gift-page { grid-template-rows: 48px minmax(0, 1fr) 26px; }
+  .experience { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .greeting { display: block; padding: 0 8px; }
+  h1 { text-align: left; font-size: clamp(1.25rem, 5svh, 2rem); margin-bottom: 6px; }
+  .intro { font-size: .55rem; }
+  .invitation { text-align: left; font-size: .58rem; line-height: 1.4; }
+  .recipient-note { justify-content: start; font-size: .58rem; }
+  .cake-stage { height: 100%; }
+  .page-footer { height: 26px; padding: 4px 0; font-size: .48rem; }
+  .cake-annotation, .cake-description { display: none; }
+  .date-tag { display: none; }
+  .envelope-dock { justify-content: start; gap: 8px; }
+  #envelope { width: 80px; height: 52px; }
+  .envelope-caption { font-size: .7rem; }
+}

@@ -526,12 +526,6 @@ h1 {
   width: 14px;
   height: 14px;
 }
-.opening .envelope-flap {
-  transform: rotateX(180deg);
-}
-.opening .envelope-paper {
-  transform: translateY(-45px);
-}
 .envelope-caption {
   font-family: "Playfair Display", Georgia, serif;
   font-size: 1.15rem;
@@ -555,9 +549,6 @@ h1 {
   max-height: 88svh;
   padding: 0;
   box-shadow: 0 20px 100px #4b302d25;
-}
-.letter-dialog[open] {
-  animation: letter-arrival 0.55s both;
 }
 .letter-dialog::backdrop {
   background: #45363145;
@@ -714,16 +705,6 @@ h1 {
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-@keyframes letter-arrival {
-  from {
-    opacity: 0;
-    transform: translateY(25px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 @keyframes confetti-fall {
@@ -1088,6 +1069,103 @@ h1,
   .action-note {
     font-size: 0.75rem;
   }
+}
+/* A generous cake stage makes the calendar an actual interaction target. */
+.experience {
+  grid-template-columns: minmax(290px, 0.76fr) minmax(0, 1.24fr);
+  max-width: 1480px;
+  gap: 12px;
+  padding: 0 3% 22px;
+}
+.greeting { padding-left: 10px; }
+h1 { font-size: clamp(2.7rem, 4.05vw, 4rem); }
+.cake-stage { height: 700px; }
+#cake { border-radius: 0; height: calc(100% - 50px); }
+.calendar-focus-button { position: absolute; top: 1%; left: 3%; z-index: 4; border: 1px solid #d7c8bb; border-radius: 24px; background: #fffaf1e8; padding: 10px 15px; min-height: 44px; font-size: .8rem; }
+.calendar-focus-button[aria-pressed="true"] { background: #edd6ce; border-color: #c69a91; }
+.cake-halo { width: 94%; left: 3%; top: 3%; }
+.date-tag { right: 3%; top: 2%; }
+.cake-annotation { bottom: 10%; font-size: 0.8rem; opacity: 0.75; }
+.cake-hint { bottom: 3%; }
+.cake-description { bottom: -1%; }
+
+/* The first click brings the sealed envelope forward; the second opens it. */
+.envelope { overflow: visible; }
+.envelope-preview-dialog {
+  width: min(680px, calc(100vw - 24px));
+  max-height: 92svh;
+  padding: 64px 30px 30px;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: var(--ink);
+}
+.envelope-preview-dialog::backdrop {
+  background: #45363160;
+  backdrop-filter: blur(5px);
+}
+.envelope-preview-dialog .close-button { top: 0; color: #fffaf2; }
+.envelope-preview-dialog .close-button:hover { background: #fffaf225; }
+.centered-envelope, .centered-envelope:hover {
+  display: block;
+  width: min(520px, calc(100vw - 90px));
+  height: auto;
+  aspect-ratio: 1.6;
+  margin-inline: auto;
+  transform: none;
+  transition: none;
+  cursor: default;
+  filter: drop-shadow(0 24px 26px #54342b30);
+}
+.centered-envelope .envelope-paper {
+  z-index: 1;
+  visibility: hidden;
+  left: 6%; right: 6%; top: 5%; height: 78%;
+  padding: 11% 6%;
+  font-size: clamp(16px, 3vw, 24px);
+  text-align: center;
+  box-shadow: 0 0 2px #754a3030;
+  transition: none;
+}
+.centered-envelope .envelope-paper i { margin: 8% 10%; }
+.centered-envelope .envelope-flap { transition: none; }
+.centered-envelope .wax-seal {
+  top: 49%; width: clamp(54px, 12vw, 68px); height: clamp(54px, 12vw, 68px);
+  padding: 0; border: 0;
+  box-shadow: inset 0 0 0 5px #a75c65, inset 0 0 0 7px #80414a, 0 4px 9px #69393135;
+}
+.centered-envelope .wax-seal svg { width: 28px; height: 28px; }
+.centered-envelope .wax-seal:disabled { cursor: default; }
+.envelope-preview-dialog:is([data-step="opening"], [data-step="extracting"]) .envelope-flap { z-index: 0; }
+.envelope-preview-dialog[data-step="extracting"] .envelope-paper { visibility: visible; }
+.preview-instruction { margin: 32px 0 0; text-align: center; color: #fffaf2; font-size: .85rem; }
+.envelope-preview-dialog:is([data-step="opening"], [data-step="extracting"]) .preview-instruction { visibility: hidden; }
+.show-letter-text {
+  position: absolute; left: 16px; top: 14px;
+  min-height: 44px; padding: 8px 12px;
+  border: 0; border-radius: 20px; background: transparent;
+  color: #967365; font-size: .75rem;
+}
+.show-letter-text:hover { background: #eddfd5; }
+.letter-char { opacity: 0; transition: opacity .1s linear; }
+.letter-char.is-visible { opacity: 1; }
+@media (min-width:1500px) { .cake-stage { height: 750px; } }
+@media (min-width:761px) and (max-width:1100px) {
+  .experience { grid-template-columns: minmax(240px,.7fr) minmax(0,1.3fr); padding-inline: 2%; }
+  h1 { font-size: 2.8rem; }
+  .cake-stage { height: 650px; }
+}
+@media (max-width:760px) {
+  .experience { padding-inline: 3%; gap: 0; }
+  h1 { font-size: clamp(2.3rem,7vw,3.5rem); }
+  .cake-stage { width: calc(100% + 6vw); height: 470px; margin-top: 20px; }
+  .cake-halo { width: 94%; left: 3%; top: 8%; }
+  .date-tag { right: 8%; top: 1%; }
+  .cake-annotation { bottom: 12%; left: 3%; font-size: .68rem; }
+  .cake-hint { font-size: .76rem; padding: 0 4%; }
+  .cake-description { font-size: .65rem; }
+  .envelope-dock { padding-top: 45px; }
+  .skip-fire-button { margin-inline: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   *,

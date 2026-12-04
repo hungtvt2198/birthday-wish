@@ -44,14 +44,15 @@ export function createMusic(options, onChange = () => {}) {
       melody.length * 480 + (options.loop ? 0 : 1100),
     );
   }
-  async function start() {
-    if (desired) return playing;
+  async function start({ autoplay = false } = {}) {
+    if (playing || (desired && autoplay)) return playing;
     desired = true;
     const attempt = ++generation;
     try {
       if (options.src) {
         if (!audio) {
           audio = new Audio(options.src);
+          audio.preload = 'auto';
           audio.loop = options.loop;
           audio.volume = volume;
           audio.addEventListener("ended", stop);
@@ -84,11 +85,12 @@ export function createMusic(options, onChange = () => {}) {
       }
       notify();
       return true;
-    } catch {
+    } catch (error) {
       if (generation === attempt) {
         desired = false;
         playing = false;
-        onChange(false, "Chạm nút nhạc để thử phát lại nhé.");
+        if (autoplay && error.name === 'NotAllowedError') notify();
+        else onChange(false, "Không phát được nhạc. Chạm nút nhạc để thử lại nhé.");
       }
       return false;
     }
@@ -107,7 +109,7 @@ export function createMusic(options, onChange = () => {}) {
   return {
     start,
     stop,
-    toggle: () => (desired ? stop() : start()),
+    toggle: () => (playing ? stop() : start()),
     get playing() {
       return playing;
     },

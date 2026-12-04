@@ -1,8 +1,10 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { config } from "./config.js";
-import { getBurnDuration, getBurnFrame } from "./burn.js";
+import { getBurnDuration, getBurnFrame, normalizeBurnOrigin } from "./burn.js";
 import { createFire } from "./fire.js";
+import { getCalendarLayout, getCalendarDayAtUv } from './calendar.js';
+import { decorateCake } from './cake-decor.js';
 
 function canvasTexture(draw) {
   const canvas = document.createElement("canvas");
@@ -32,38 +34,37 @@ function heart(ctx, x, y, size, color = "#b54c5b") {
 
 function calendarTexture() {
   return canvasTexture((ctx) => {
-    const [year, month, day] = config.birthday.split("-").map(Number);
-    const date = new Date(year, month - 1, day);
-    ctx.fillStyle = "#a34853";
+    const layout = getCalendarLayout(config.birthday);
+    ctx.fillStyle = '#efedf4';
+    ctx.fillRect(0, 0, 1024, 1024);
+    ctx.fillStyle = "#a76f96";
     ctx.textAlign = "center";
     ctx.font = "italic 82px Georgia";
-    ctx.fillText(date.toLocaleDateString("en", { month: "long" }), 512, 240);
-    ctx.font = "26px Georgia";
-    ctx.fillText(String(year), 512, 288);
+    ctx.fillText(layout.monthName, 512, 215);
+    ctx.font = "30px Georgia";
+    ctx.fillText(String(layout.year), 512, 263);
     const days = ["M", "T", "W", "T", "F", "S", "S"];
-    ctx.font = "25px Georgia";
-    days.forEach((text, i) => ctx.fillText(text, 242 + i * 90, 355));
-    const offset = (new Date(year, month - 1, 1).getDay() + 6) % 7;
-    const count = new Date(year, month, 0).getDate();
-    ctx.font = "32px Georgia";
-    for (let d = 1; d <= count; d++) {
-      const slot = offset + d - 1;
-      const x = 242 + (slot % 7) * 90;
-      const y = 412 + Math.floor(slot / 7) * 62;
-      if (d === day) {
+    ctx.font = "30px Georgia";
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#4e536b';
+    days.forEach((text, i) => ctx.fillText(text, 212 + i * 100, 324));
+    ctx.font = "46px Georgia";
+    for (const { day, x, y } of layout.cells) {
+      if (day === layout.birthday) {
         ctx.save();
         ctx.strokeStyle = "#ad4655";
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.ellipse(x, y - 11, 29, 26, -0.25, 0, Math.PI * 2);
+        ctx.ellipse(x, y, 38, 32, -0.16, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
-      ctx.fillText(String(d), x, y);
+      ctx.fillText(String(day), x, y);
     }
-    ctx.font = "italic 57px Georgia";
-    ctx.fillText("Happy Birthday", 512, 805);
-    heart(ctx, 784, 805, 13);
+    ctx.fillStyle = '#a76f96';
+    ctx.font = "italic 55px Georgia";
+    ctx.fillText("Happy Birthday", 512, 845);
+    heart(ctx, 800, 845, 13);
   });
 }
 
@@ -98,19 +99,19 @@ function secretTexture() {
 }
 
 // A star-shaped piping tip follows a tapering spiral: the same geometry is reused.
-function creamGeometry() {
+export function creamGeometry() {
   const positions = [],
     indices = [];
-  const segments = 56,
-    sides = 12;
+  const segments = 32,
+    sides = 24;
   const curve = new THREE.CatmullRomCurve3(
     Array.from({ length: 40 }, (_, i) => {
       const t = i / 39,
-        angle = t * Math.PI * 2.7;
-      const radius = 0.115 * (1 - t);
+        angle = t * Math.PI * 2.5;
+      const radius = 0.07 * Math.pow(1 - t, 0.65);
       return new THREE.Vector3(
         Math.cos(angle) * radius,
-        t * 0.25,
+        t * 0.25 + 0.018 * Math.sin(t * Math.PI),
         Math.sin(angle) * radius,
       );
     }),
@@ -121,7 +122,7 @@ function creamGeometry() {
       center = curve.getPointAt(t);
     for (let j = 0; j <= sides; j++) {
       const angle = (j / sides) * Math.PI * 2;
-      const r = (0.092 * Math.pow(1 - t, 0.45) + 0.003) * (j % 2 ? 0.67 : 1);
+      const r = (0.115 * Math.pow(1 - t, 0.5) + 0.004) * (1 + 0.13 * Math.cos(angle * 6));
       const v = center
         .clone()
         .addScaledVector(frames.normals[i], Math.cos(angle) * r)
@@ -130,9 +131,17 @@ function creamGeometry() {
       if (i < segments && j < sides) {
         const a = i * (sides + 1) + j,
           b = a + sides + 1;
-        indices.push(a, b, a + 1, b, b + 1, a + 1);
+        indices.push(a, a + 1, b, b, a + 1, b + 1);
       }
     }
+  }
+  const base = positions.length / 3;
+  const start = curve.getPointAt(0), end = curve.getPointAt(1);
+  positions.push(start.x, start.y, start.z, end.x, end.y, end.z);
+  for (let j = 0; j < sides; j++) {
+    indices.push(base, j + 1, j);
+    const last = segments * (sides + 1) + j;
+    indices.push(base + 1, last, last + 1);
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute(
@@ -144,9 +153,25 @@ function creamGeometry() {
   return geometry;
 }
 
+export function setPipingTransform(dummy, i) {
+  const top = i < 58, upper = i < 29;
+  const angle = (top ? (i % 29) / 29 : (i - 58) / 34) * Math.PI * 2;
+  const radius = upper ? 1.46 : top ? 1.64 : 1.62;
+  dummy.position.set(
+    Math.sin(angle) * radius,
+    upper ? 1.31 : top ? 1.17 : .13,
+    Math.cos(angle) * radius,
+  );
+  // Rotate the complete local shape around Y, then tip it radially outward.
+  dummy.rotation.set(0, angle, 0);
+  dummy.rotateX(top ? .35 : .5);
+  dummy.scale.set(top ? 1.05 : .9, upper ? .83 : top ? .65 : .62, top ? 1.18 : 1.02);
+  dummy.updateMatrix();
+}
+
 export function createCake(
   canvas,
-  { reducedMotion, onIgnite, onBurnComplete, onInteraction, onUnavailable },
+  { reducedMotion, onIgnite, onBurnComplete, onInteraction, onUnavailable, onDateHover },
 ) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -154,17 +179,30 @@ export function createCake(
     alpha: true,
     powerPreference: "low-power",
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   const scene = new THREE.Scene();
+  // The three scene lights illuminate the cake without generating an environment map at startup.
+  const frostingCanvas = document.createElement('canvas');
+  frostingCanvas.width = frostingCanvas.height = 256;
+  const frostingContext = frostingCanvas.getContext('2d');
+  const frostingPixels = frostingContext.createImageData(256, 256);
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+    const value = 128 + 5 * Math.sin(y * 0.7 + Math.sin(x * 0.05)) + 2 * Math.sin(x * 17.2 + y * 11.9);
+    const i = (y * 256 + x) * 4;
+    frostingPixels.data.set([value, value, value, 255], i);
+  }
+  frostingContext.putImageData(frostingPixels, 0, 0);
+  const frostingBump = new THREE.CanvasTexture(frostingCanvas);
+  frostingBump.wrapS = frostingBump.wrapT = THREE.RepeatWrapping;
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
   camera.position.set(0, 5.5, 7.8);
   camera.lookAt(0, 0.6, 0);
-  scene.add(new THREE.HemisphereLight(0xfffbef, 0xb39c99, 1.65));
-  const key = new THREE.DirectionalLight(0xfff8ec, 2.5);
+  scene.add(new THREE.HemisphereLight(0xfffbf4, 0xd8cbd0, 1.55));
+  const key = new THREE.DirectionalLight(0xfff8ec, 2.0);
   key.position.set(-3.5, 7, 5);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
@@ -180,7 +218,7 @@ export function createCake(
   key.shadow.bias = -0.0002;
   key.shadow.radius = 4;
   scene.add(key);
-  const fill = new THREE.DirectionalLight(0xffd2c4, 1.0);
+  const fill = new THREE.DirectionalLight(0xffe5df, 1.3);
   fill.position.set(4, 3, -3);
   scene.add(fill);
   const firelight = new THREE.PointLight(0xff8a32, 0, 6, 2);
@@ -196,16 +234,25 @@ export function createCake(
   scene.add(shadow);
 
   const cake = new THREE.Group();
-  cake.rotation.y = -0.4;
+  cake.rotation.y = -0.1;
   scene.add(cake);
-  const cream = new THREE.MeshStandardMaterial({
-    color: 0xfff9eb,
-    roughness: 0.73,
+  cake.add(firelight);
+  const cream = new THREE.MeshPhysicalMaterial({
+    color: 0xfffaf0,
+    roughness: 0.54,
     metalness: 0,
+    sheen: 0.2,
+    sheenColor: new THREE.Color(0xfff3db),
+    sheenRoughness: 0.7,
+    clearcoat: 0.04,
+    bumpMap: frostingBump,
+    bumpScale: 0.012,
   });
   const bodyMaterial = new THREE.MeshStandardMaterial({
-    color: 0xfff9ee,
-    roughness: 0.85,
+    color: 0x78c4e3,
+    roughness: 0.63,
+    bumpMap: frostingBump,
+    bumpScale: 0.018,
   });
   function add(geometry, material, y) {
     const mesh = new THREE.Mesh(geometry, material);
@@ -217,89 +264,55 @@ export function createCake(
   const board = add(
     new RoundedBoxGeometry(3.9, 0.07, 3.9, 3, 0.08),
     new THREE.MeshStandardMaterial({
-      color: 0xe4d9cc,
-      roughness: 0.34,
-      metalness: 0.45,
+      color: 0xe5e2ed,
+      roughness: 0.5,
+      metalness: 0.15,
     }),
     -0.055,
   );
   board.rotation.y = 0.14;
-  add(new THREE.CylinderGeometry(1.56, 1.59, 1.1, 96, 3), bodyMaterial, 0.54);
-  add(new THREE.TorusGeometry(1.49, 0.095, 12, 100), cream, 1.075).rotation.x =
+  const crownLift = .22;
+  const profile = [[0,0.01],[1.42,0.01],[1.53,0.03],[1.59,0.08],[1.615,0.16],[1.612,0.3],[1.6,0.76],[1.595,0.96],[1.565,1.045],[1.5,1.085],[0,1.085]].map(([x,y]) => new THREE.Vector2(x,y * 1.2));
+  add(new THREE.LatheGeometry(profile, 128), bodyMaterial, 0);
+  add(new THREE.TorusGeometry(1.49, 0.095, 12, 100), cream, 1.075 + crownLift).rotation.x =
     Math.PI / 2;
 
   const pipingGeometry = creamGeometry();
-  const piping = new THREE.InstancedMesh(pipingGeometry, cream, 64);
+  const piping = new THREE.InstancedMesh(pipingGeometry, cream, 92);
   const dummy = new THREE.Object3D();
-  for (let i = 0; i < 64; i++) {
-    const top = i < 30,
-      angle = (top ? i / 30 : (i - 30) / 34) * Math.PI * 2;
-    dummy.position.set(
-      Math.sin(angle) * (top ? 1.43 : 1.53),
-      top ? 1.09 : 0.035,
-      Math.cos(angle) * (top ? 1.43 : 1.53),
-    );
-    dummy.rotation.set(0, -angle + (top ? 0 : 0.4), top ? 0.18 : 0);
-    dummy.scale.setScalar(top ? 1.12 : 0.7);
-    dummy.updateMatrix();
+  for (let i = 0; i < 92; i++) {
+    setPipingTransform(dummy, i);
     piping.setMatrixAt(i, dummy.matrix);
   }
   piping.castShadow = piping.receiveShadow = true;
   cake.add(piping);
 
-  // Gentle piped swags around the upper side of the cake.
-  const swagPoints = Array.from({ length: 25 }, (_, i) => {
-    const t = i / 24,
-      a = ((t - 0.5) * Math.PI) / 6;
-    return new THREE.Vector3(
-      Math.sin(a) * 1.58,
-      0.84 - Math.sin(t * Math.PI) * 0.25,
-      Math.cos(a) * 1.58,
-    );
-  });
-  const swagGeometry = new THREE.TubeGeometry(
-    new THREE.CatmullRomCurve3(swagPoints),
-    24,
-    0.027,
-    6,
-    false,
-  );
-  for (let i = 0; i < 12; i++) {
-    const swag = new THREE.Mesh(swagGeometry, cream);
-    swag.rotation.y = (i * Math.PI) / 6;
-    swag.castShadow = true;
-    cake.add(swag);
-  }
-  const pearlMaterial = new THREE.MeshStandardMaterial({
-    color: 0xd2b27d,
-    metalness: 0.3,
-    roughness: 0.35,
-  });
-  const pearlGeometry = new THREE.SphereGeometry(0.027, 8, 6);
-  for (let i = 0; i < 12; i++) {
-    const a = (i * Math.PI) / 6 + Math.PI / 12;
-    const pearl = new THREE.Mesh(pearlGeometry, pearlMaterial);
-    pearl.position.set(Math.sin(a) * 1.59, 0.835, Math.cos(a) * 1.59);
-    cake.add(pearl);
-  }
+  decorateCake(cake, { cream });
 
   const secret = add(
     new THREE.CircleGeometry(1.425, 96),
-    new THREE.MeshBasicMaterial({ map: secretTexture(), toneMapped: false }),
-    1.105,
+    new THREE.MeshStandardMaterial({ map: secretTexture(), roughness: 0.72, bumpMap: frostingBump, bumpScale: 0.006 }),
+    1.105 + crownLift,
   );
   secret.rotation.x = -Math.PI / 2;
   const burn = { value: -0.2 };
   const heat = { value: 0 };
-  const topMaterial = new THREE.MeshBasicMaterial({
+  const calendar = getCalendarLayout(config.birthday);
+  const birthdayOrigin = calendar.cells.find(cell => cell.day === calendar.birthday).uv;
+  let burnOrigin = normalizeBurnOrigin(birthdayOrigin);
+  const origin = { value: new THREE.Vector2(burnOrigin.x, burnOrigin.y) };
+  const topMaterial = new THREE.MeshStandardMaterial({
     map: calendarTexture(),
-    toneMapped: false,
+    roughness: 0.8,
+    bumpMap: frostingBump,
+    bumpScale: 0.003,
     polygonOffset: true,
     polygonOffsetFactor: -1,
   });
   topMaterial.onBeforeCompile = (shader) => {
     shader.uniforms.uBurn = burn;
     shader.uniforms.uFireHeat = heat;
+    shader.uniforms.uOrigin = origin;
     shader.vertexShader =
       "varying vec2 vBurnUv;\n" +
       shader.vertexShader.replace(
@@ -307,13 +320,13 @@ export function createCake(
         "#include <uv_vertex>\nvBurnUv = uv;",
       );
     shader.fragmentShader =
-      "uniform float uBurn; uniform float uFireHeat; varying vec2 vBurnUv;\n" +
+      "uniform float uBurn; uniform float uFireHeat; uniform vec2 uOrigin; varying vec2 vBurnUv;\n" +
       shader.fragmentShader.replace(
         "#include <map_fragment>",
         `
       #include <map_fragment>
       float n = sin(vBurnUv.x * 95.0 + sin(vBurnUv.y * 67.0)) * 0.014 + sin(vBurnUv.y * 131.0) * 0.008;
-      float d = distance(vBurnUv, vec2(0.20, 0.65)) + n;
+      float d = distance(vBurnUv, uOrigin) + n;
       if (d < uBurn) discard;
       float edge = 1.0 - smoothstep(0.0, 0.035, d - uBurn);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.22, 0.075, 0.02), edge * 0.95);
@@ -323,22 +336,34 @@ export function createCake(
     `,
       );
   };
-  const top = add(new THREE.CircleGeometry(1.415, 96), topMaterial, 1.113);
+  const top = add(new THREE.CircleGeometry(1.415, 96), topMaterial, 1.113 + crownLift);
   top.rotation.x = -Math.PI / 2;
 
   const fire = createFire();
+  fire.mesh.position.y += crownLift;
   cake.add(fire.mesh);
+  const hoverRing = add(new THREE.RingGeometry(0.95, 1.05, 64), new THREE.MeshBasicMaterial({ color: 0xad4655, transparent: true, opacity: 0.9, depthWrite: false }), 1.119 + crownLift);
+  hoverRing.rotation.set(-Math.PI / 2, 0, 0.16);
+  hoverRing.scale.set(38 * 2.83 / 1024, 32 * 2.83 / 1024, 1);
+  hoverRing.visible = false;
   let phase = "ready",
     burnElapsed = 0,
     elapsed = 0,
     targetRotation = -0.1,
-    cameraPitch = 0.56,
-    targetPitch = 0.56,
-    pointer = null,
-    entrance = 0;
+    cameraPitch = .94,
+    targetPitch = .94,
+    cameraDistance = 7.4,
+    pointer = null;
   const raycaster = new THREE.Raycaster(),
     mouse = new THREE.Vector2();
   const listeners = new AbortController();
+  function faceHit(e) {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    mouse.set((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1);
+    raycaster.setFromCamera(mouse, camera);
+    return raycaster.intersectObject(top)[0] ?? null;
+  }
   function onPointerDown(e) {
     if (!e.isPrimary || e.button !== 0) return;
     pointer = {
@@ -350,6 +375,7 @@ export function createCake(
       distance: 0,
     };
     canvas.setPointerCapture(e.pointerId);
+    hoverRing.visible = false;
     onInteraction?.();
   }
   canvas.addEventListener("pointerdown", onPointerDown, {
@@ -358,7 +384,20 @@ export function createCake(
   canvas.addEventListener(
     "pointermove",
     (e) => {
-      if (!pointer || pointer.id !== e.pointerId) return;
+      if (!pointer) {
+        const hit = phase === 'ready' ? faceHit(e) : null;
+        const day = hit ? getCalendarDayAtUv(calendar, hit.uv) : null;
+        // The birthday already has its own ellipse on the calendar texture.
+        hoverRing.visible = day !== null && day !== calendar.birthday;
+        if (day !== null) {
+          const cell = calendar.cells.find(cell => cell.day === day);
+          hoverRing.position.x = (cell.uv.x - 0.5) * 2.83;
+          hoverRing.position.z = (0.5 - cell.uv.y) * 2.83;
+        }
+        onDateHover?.(day);
+        return;
+      }
+      if (pointer.id !== e.pointerId) return;
       pointer.distance = Math.max(
         pointer.distance,
         Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y),
@@ -379,14 +418,8 @@ export function createCake(
       if (canvas.hasPointerCapture(e.pointerId))
         canvas.releasePointerCapture(e.pointerId);
       if (!tap || phase !== "ready") return;
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      mouse.set(
-        ((e.clientX - rect.left) / rect.width) * 2 - 1,
-        (-(e.clientY - rect.top) / rect.height) * 2 + 1,
-      );
-      raycaster.setFromCamera(mouse, camera);
-      if (raycaster.intersectObject(top).length) onIgnite();
+      const hit = faceHit(e);
+      if (hit) onIgnite({ x: hit.uv.x, y: hit.uv.y }, getCalendarDayAtUv(calendar, hit.uv));
     },
     { signal: listeners.signal },
   );
@@ -398,6 +431,7 @@ export function createCake(
       },
       { signal: listeners.signal },
     );
+  canvas.addEventListener('pointerleave', () => { hoverRing.visible = false; onDateHover?.(null); }, { signal: listeners.signal });
   canvas.addEventListener(
     "keydown",
     (e) => {
@@ -430,8 +464,8 @@ export function createCake(
     if (!width || !height) return;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    // Portrait canvas gets a little more space around the silver board.
-    camera.fov = width / height < 0.9 ? 41 : 34;
+    // Fit the entire board and bows, using the actual canvas aspect ratio.
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.max(2.22, 2.38 / camera.aspect) / 7.4));
     camera.updateProjectionMatrix();
   }
   const resizeObserver = new ResizeObserver(resize);
@@ -443,6 +477,7 @@ export function createCake(
     if (phase === 'revealed') return;
     phase = 'revealed';
     top.visible = false;
+    hoverRing.visible = false;
     firelight.intensity = 0;
     fire.reset();
     heat.value = 0;
@@ -454,17 +489,16 @@ export function createCake(
     if (document.hidden) return;
     const delta = Math.min(timer.getDelta(), 0.25);
     elapsed += delta;
-    entrance = Math.min(1, entrance + delta / 1.2);
-    cake.position.y = reducedMotion ? 0 : -0.18 * (1 - entrance) ** 3;
     cake.rotation.y +=
       (targetRotation - cake.rotation.y) *
       (reducedMotion ? 1 : Math.min(1, delta * 9));
     cameraPitch += (targetPitch - cameraPitch) * (reducedMotion ? 1 : Math.min(1, delta * 9));
-    camera.position.set(0, 0.6 + Math.sin(cameraPitch) * 9.3, Math.cos(cameraPitch) * 9.3);
-    camera.lookAt(0, 0.6, 0);
+    const lookHeight = .7;
+    camera.position.set(0, lookHeight + Math.sin(cameraPitch) * cameraDistance, Math.cos(cameraPitch) * cameraDistance);
+    camera.lookAt(0, lookHeight, 0);
     if (phase === "burning") {
       burnElapsed += delta;
-      const frame = getBurnFrame(burnElapsed, getBurnDuration(config.fire?.duration));
+      const frame = getBurnFrame(burnElapsed, getBurnDuration(config.fire?.duration), burnOrigin);
       burn.value = frame.radius;
       heat.value = frame.strength;
       secret.material.color.setRGB(1, 1 - heat.value * 0.06, 1 - heat.value * 0.23);
@@ -478,8 +512,13 @@ export function createCake(
   });
   return {
     reveal,
-    ignite() {
+    ignite(point) {
       if (phase !== "ready") return;
+      burnOrigin = normalizeBurnOrigin(point ?? birthdayOrigin);
+      origin.value.set(burnOrigin.x, burnOrigin.y);
+      fire.setOrigin(burnOrigin);
+      firelight.position.set((burnOrigin.x - 0.5) * 2.83, 1.8 + crownLift, (0.5 - burnOrigin.y) * 2.83);
+      hoverRing.visible = false;
       phase = "burning";
       burnElapsed = 0;
     },
@@ -492,7 +531,9 @@ export function createCake(
       top.visible = true;
       firelight.intensity = 0;
       targetRotation = -0.1;
-      targetPitch = 0.56;
+      targetPitch = .94;
+      hoverRing.visible = false;
+      onDateHover?.(null);
       pointer = null;
       fire.reset();
     },
@@ -518,6 +559,7 @@ export function createCake(
         list.forEach((material) => {
           materials.add(material);
           if (material.map) textures.add(material.map);
+          if (material.bumpMap) textures.add(material.bumpMap);
         });
         if (object.isInstancedMesh) object.dispose();
       });

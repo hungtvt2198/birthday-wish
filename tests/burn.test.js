@@ -4,6 +4,28 @@ import * as THREE from 'three';
 import { getBurnDuration, getBurnFrame } from '../src/burn.js';
 import { createFire } from '../src/fire.js';
 
+test('custom positive durations are honored without silent minimum or maximum limits', () => {
+  assert.equal(getBurnDuration(2), 2);
+  assert.equal(getBurnDuration(0.5), 0.5);
+  assert.equal(getBurnDuration(60), 60);
+  assert.equal(getBurnDuration(0), 10);
+  assert.equal(getBurnDuration(-2), 10);
+  assert.equal(getBurnDuration(Infinity), 10);
+});
+
+test('ignition flares and the burn spreads immediately without a hold', () => {
+  for (const duration of [1.5, 10, 60]) {
+    const start = getBurnFrame(0, duration);
+    const first = getBurnFrame(0.05, duration);
+    const next = getBurnFrame(0.1, duration);
+    assert.ok(first.radius > start.radius);
+    assert.ok(next.radius > first.radius);
+    assert.ok(first.strength > 0.8);
+    assert.ok(first.ignition > next.ignition);
+    assert.equal(getBurnFrame(0.35, duration).ignition, 0);
+  }
+});
+
 test('the default burn lasts 10 seconds, with a visible ignition and a slow reveal', () => {
   assert.equal(getBurnDuration(), 10);
   assert.equal(getBurnDuration(20), 20);

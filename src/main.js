@@ -1,8 +1,9 @@
 import "./style.css";
+import './viewport.css';
 import { config } from "./config.js";
 import { createProgression } from "./progression.js";
 import { createMusic } from "./audio.js";
-import { getBurnDuration } from './burn.js';
+import { createLetterInteraction } from './letter.js';
 
 const icons = {
   heart:
@@ -36,13 +37,8 @@ document.querySelector("#app").innerHTML = `
         <p class="invitation" id="invitation"></p>
         <div class="recipient-note"><span class="note-rule" aria-hidden="true"></span><span>Dành tặng <strong id="recipient"></strong></span></div>
         <div class="gift-actions">
-          <div id="ready-action">
-            <button class="primary-button" id="ignite" disabled>${icon("flame")}<span>Đang chuẩn bị bánh…</span></button>
-            <button class="skip-fire-button" id="skip-fire" hidden>Mở quà không hiệu ứng</button>
-            <p class="action-note" id="action-note">Có một bí mật nhỏ trên chiếc bánh này.</p>
-          </div>
           <div class="envelope-dock" id="envelope-dock" hidden>
-            <button class="envelope" id="envelope" aria-label="Mở phong bì để đọc lời chúc">
+            <button class="envelope" id="envelope" aria-label="Phóng lớn phong bì để mở thư">
               <span class="envelope-paper" aria-hidden="true"><span>Một lời nhắn cho bạn</span><i></i><i></i></span>
               <span class="envelope-body" aria-hidden="true"></span>
               <span class="envelope-flap" aria-hidden="true"></span>
@@ -60,12 +56,12 @@ document.querySelector("#app").innerHTML = `
         <svg class="doodle doodle-spark" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5c0 32-13 45-45 45 32 0 45 13 45 45 0-32 13-45 45-45C63 50 50 37 50 5Z"/><path d="m82 8 1 12M77 14h12"/></svg>
         <svg class="doodle doodle-heart" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 74C-5 44 14 0 41 21c5 4 7 8 9 12 6-31 47-30 41 0-3 15-24 29-41 41Z"/></svg>
         <canvas id="cake" tabindex="0" role="img" aria-label="Bánh kem 3D. Kéo hai chiều hoặc dùng các phím mũi tên để xoay và nghiêng bánh. Chạm mặt bánh hoặc nhấn Enter để thắp điều bất ngờ." aria-describedby="cake-hint"></canvas>
-        <div class="fallback-cake" id="fallback-cake" hidden role="img" aria-label="Bánh sinh nhật phủ kem trắng">
+        <button class="fallback-cake" id="fallback-cake" hidden aria-label="Chạm bánh sinh nhật để mở quà">
           <div class="fallback-top"><span id="fallback-calendar">Happy<br>Birthday</span><span id="fallback-message" hidden></span></div><div class="fallback-body"></div><div class="fallback-board"></div>
-        </div>
-        <div class="cake-annotation handwritten" aria-hidden="true">được làm bằng<br>thật nhiều thương yêu<svg viewBox="0 0 100 60"><path d="M5 5C55 0 90 15 80 50m-9-10 9 10 8-13"/></svg></div>
-        <p class="cake-hint" id="cake-hint">Kéo để xoay, nghiêng bánh · Chạm để khám phá</p>
-        <p class="cake-description">Một chiếc bánh. Một điều bất ngờ. Chỉ dành cho bạn.</p>
+        </button>
+        <div class="cake-annotation handwritten" aria-hidden="true"><span id="cake-annotation"></span><svg viewBox="0 0 100 60"><path d="M5 5C55 0 90 15 80 50m-9-10 9 10 8-13"/></svg></div>
+        <p class="cake-hint" id="cake-hint"></p>
+        <p class="cake-description" id="cake-description"></p>
       </section>
     </main>
 
@@ -73,8 +69,19 @@ document.querySelector("#app").innerHTML = `
     <p class="sr-only" id="status" role="status" aria-live="polite"></p>
     <p class="audio-notice" id="audio-notice" role="status" hidden></p>
     <div class="confetti" id="confetti" aria-hidden="true"></div>
+    <dialog class="envelope-preview-dialog" id="envelope-preview" aria-labelledby="preview-instruction">
+      <button class="close-button" id="close-envelope" aria-label="Đóng phong bì">${icon('close')}</button>
+      <div class="envelope centered-envelope">
+        <span class="envelope-paper" aria-hidden="true"><span>Một lời nhắn cho bạn</span><i></i><i></i><i></i></span>
+        <span class="envelope-body" aria-hidden="true"></span>
+        <span class="envelope-flap" aria-hidden="true"></span>
+        <button class="wax-seal" id="unseal" aria-label="Bấm dấu niêm phong đỏ để mở thư" disabled>${icon('heart')}</button>
+      </div>
+      <p class="preview-instruction" id="preview-instruction">Chạm vào dấu tròn đỏ để mở thư</p>
+    </dialog>
     <dialog class="letter-dialog" id="letter" aria-labelledby="letter-title">
       <button class="close-button" id="close-letter" aria-label="Đóng lời chúc">${icon("close")}</button>
+      <button class="show-letter-text" id="show-letter-text">Hiện toàn bộ</button>
       <article class="letter-paper">
         <div class="letter-ornament" aria-hidden="true">${icon("heart")}</div>
         <p class="letter-to">Gửi <span id="letter-recipient"></span>,</p>
@@ -90,12 +97,16 @@ document.querySelector("#app").innerHTML = `
 
 const $ = (selector) => document.querySelector(selector);
 const page = $(".gift-page"),
-  igniteButton = $("#ignite"),
   envelope = $("#envelope"),
   dialog = $("#letter");
 const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
 let reducedMotion = motionQuery.matches;
-const igniteLabel = `Thắp lửa (${getBurnDuration(config.fire?.duration)} giây)`;
+page.dataset.decorativeMotion = String(config.decorativeMotion !== false);
+for (const [name, fallback] of Object.entries({ dateTag: 6, envelope: 6, star: 5.5, annotation: 7, arrow: 6 })) {
+  const seconds = config.motionDurations?.[name];
+  const duration = Number.isFinite(seconds) && seconds > 0 ? seconds : fallback;
+  page.style.setProperty(`--motion-${name}-duration`, `${duration}s`);
+}
 const setText = (selector, value) => {
   $(selector).textContent = value;
 };
@@ -108,6 +119,9 @@ setText("#letter-title", config.letterTitle);
 setText("#letter-closing", config.closing);
 setText("#sender", config.sender);
 setText("#fallback-message", config.cakeMessage);
+setText('#cake-annotation', config.cakeAnnotation);
+setText('#cake-description', config.cakeDescription);
+setText('#cake-hint', config.readyHint);
 config.wishes.forEach((text) => {
   const p = document.createElement("p");
   p.textContent = text;
@@ -118,7 +132,11 @@ setText("#date-day", String(day).padStart(2, "0"));
 setText("#date-month", `tháng ${String(month).padStart(2, "0")}`);
 document.title = `Chúc mừng sinh nhật ${config.recipient}`;
 
-const music = createMusic(config.music, (playing, error) => {
+const musicOptions = { ...config.music };
+if (musicOptions.src?.startsWith('/') && !musicOptions.src.startsWith('//')) {
+  musicOptions.src = `${import.meta.env.BASE_URL}${musicOptions.src.slice(1)}`;
+}
+const music = createMusic(musicOptions, (playing, error) => {
   $("#music").setAttribute("aria-pressed", String(playing));
   $("#music").setAttribute(
     "aria-label",
@@ -130,7 +148,8 @@ const music = createMusic(config.music, (playing, error) => {
 });
 let interacted = false;
 function startMusicOnce() {
-  if (interacted) return;
+  // Touch grants activation on pointerup, so do not consume the retry on touch-down.
+  if (interacted || navigator.userActivation?.isActive === false) return;
   interacted = true;
   if (config.music.enabled) music.start();
 }
@@ -138,10 +157,25 @@ $("#music").addEventListener("click", () => {
   interacted = true;
   music.toggle();
 });
+// Try immediately; a real gesture retries if the browser blocks audible autoplay.
+if (config.music.enabled) music.start({ autoplay: true });
+function onFirstMusicGesture(event) {
+  if (!event.isTrusted || event.target?.closest?.('#music')) return;
+  if (event.type === 'keydown' && (
+    event.ctrlKey || event.altKey || event.metaKey ||
+    ['Shift', 'Control', 'Alt', 'Meta', 'Escape'].includes(event.key)
+  )) return;
+  startMusicOnce();
+}
+document.addEventListener('pointerdown', onFirstMusicGesture, { capture: true, passive: true });
+document.addEventListener('pointerup', onFirstMusicGesture, { capture: true, passive: true });
+document.addEventListener('keydown', onFirstMusicGesture, { capture: true });
 
 let cake,
   fallbackTimer,
   confettiTimer,
+  letterInteraction,
+  hasCelebrated = false,
   isFallback = false;
 function celebrate() {
   if (reducedMotion) return;
@@ -161,19 +195,15 @@ function celebrate() {
 const flow = createProgression((stage) => {
   page.dataset.stage = stage;
   $("#replay").hidden = stage === "ready";
-  $("#envelope-dock").hidden = !["revealed", "letter"].includes(stage);
-  $("#ready-action").hidden = ["revealed", "letter"].includes(stage);
-  igniteButton.disabled = stage !== "ready";
-  updateMotionChoice();
+  const hasGift = ['revealed', 'envelope', 'opening', 'letter'].includes(stage);
+  $("#envelope-dock").hidden = !hasGift;
   if (stage === "burning") {
-    setText("#ignite span", "Điều bất ngờ đang đến…");
-    setText("#action-note", "Chờ một chút, lớp lịch đang cháy dần nhé.");
-    setText("#cake-hint", "Một điều ước đang được thắp lên…");
+    setText("#cake-hint", config.burningHint);
     setText("#status", "Lớp lịch trên mặt bánh đang cháy dần.");
   } else if (stage === "revealed") {
     setText(
       "#cake-hint",
-      "Bí mật đã được bật mí. Còn một lá thư đang chờ bạn.",
+      config.revealedHint,
     );
     setText(
       "#status",
@@ -183,37 +213,25 @@ const flow = createProgression((stage) => {
       $("#fallback-calendar").hidden = true;
       $("#fallback-message").hidden = false;
     }
-    celebrate();
+    if (!hasCelebrated) { celebrate(); hasCelebrated = true; }
   } else if (stage === "ready") {
+    letterInteraction?.reset();
+    hasCelebrated = false;
     clearTimeout(fallbackTimer);
     clearTimeout(confettiTimer);
     $("#confetti").replaceChildren();
     cake?.reset();
-    if (dialog.open) dialog.close();
-    envelope.classList.remove("opening");
-    setText("#ignite span", isFallback ? 'Mở quà' : igniteLabel);
     setText(
       "#cake-hint",
       isFallback
-        ? "Chạm nút để khám phá bí mật trên bánh."
-        : "Kéo để xoay, nghiêng bánh · Chạm để khám phá",
+        ? config.fallbackHint
+        : config.readyHint,
     );
     setText("#status", "Bánh sinh nhật đã sẵn sàng cho một điều ước mới.");
     $("#fallback-calendar").hidden = false;
     $("#fallback-message").hidden = true;
   }
 });
-
-function updateMotionChoice() {
-  const stage = page.dataset.stage;
-  $('#skip-fire').hidden = !(stage === 'burning' || (stage === 'ready' && reducedMotion && !isFallback));
-  setText('#skip-fire', stage === 'burning' ? 'Bỏ qua hiệu ứng' : 'Mở quà không hiệu ứng');
-  if (stage === 'ready') {
-    setText('#action-note', reducedMotion && !isFallback
-      ? 'Bạn có thể xem lửa cháy chậm, hoặc mở quà không hiệu ứng.'
-      : 'Có một bí mật nhỏ trên chiếc bánh này.');
-  }
-}
 
 function skipFire() {
   startMusicOnce();
@@ -223,9 +241,8 @@ function skipFire() {
   if (cake && !isFallback) cake.reveal();
   else flow.send('finish');
 }
-$('#skip-fire').addEventListener('click', skipFire);
 
-function ignite() {
+function ignite(origin, day) {
   startMusicOnce();
   if (!flow.send("ignite")) return;
   if (isFallback)
@@ -233,48 +250,26 @@ function ignite() {
       () => flow.send("finish"),
       reducedMotion ? 300 : 1400,
     );
-  else cake?.ignite();
+  else cake?.ignite(origin);
+  if (day) setText('#status', `Lửa bắt đầu tại ngày ${day} trên mặt bánh.`);
 }
-igniteButton.addEventListener("click", ignite);
+$('#fallback-cake').addEventListener('click', () => ignite());
 $("#replay").addEventListener("click", () => {
   flow.send("reset");
-  igniteButton.focus();
+  $(isFallback ? '#fallback-cake' : '#cake').focus({ preventScroll: true });
 });
 
-envelope.addEventListener("click", () => {
-  if (!flow.send("open")) return;
-  envelope.classList.add("opening");
-  // Keep the letter in the same scene; native dialog provides keyboard focus containment.
-  dialog.showModal();
-  page.classList.add("letter-open");
-});
-function closeLetter() {
-  if (dialog.open) dialog.close();
-}
-$("#close-letter").addEventListener("click", closeLetter);
-dialog.addEventListener("click", (e) => {
-  if (e.target === dialog) closeLetter();
-});
-dialog.addEventListener("close", () => {
-  page.classList.remove("letter-open");
-  envelope.classList.remove("opening");
-  if (flow.stage === "letter") {
-    flow.send("close");
-    envelope.focus();
-  }
-});
+letterInteraction = createLetterInteraction({ envelope, preview: $('#envelope-preview'), dialog, flow, page });
 
 function showFallback() {
   isFallback = true;
-  if (flow.stage === 'ready') setText('#ignite span', 'Mở quà');
-  updateMotionChoice();
   $("#cake").hidden = true;
   $("#fallback-cake").hidden = false;
-  setText("#cake-hint", "Chạm nút để khám phá bí mật trên bánh.");
+  setText("#cake-hint", config.fallbackHint);
   if (flow.stage === "burning") {
     clearTimeout(fallbackTimer);
     fallbackTimer = setTimeout(() => flow.send("finish"), 400);
-  } else if (["revealed", "letter"].includes(flow.stage)) {
+  } else if (['revealed', 'envelope', 'opening', 'letter'].includes(flow.stage)) {
     $("#fallback-calendar").hidden = true;
     $("#fallback-message").hidden = false;
   }
@@ -286,6 +281,10 @@ try {
     reducedMotion,
     onIgnite: ignite,
     onInteraction: startMusicOnce,
+    onDateHover: day => {
+      if (flow.stage !== 'ready') return;
+      setText('#cake-hint', day ? config.dateHint.replaceAll('{day}', String(day)).replaceAll('{month}', String(month)) : config.readyHint);
+    },
     onBurnComplete: () => flow.send("finish"),
     onUnavailable: showFallback,
   });
@@ -296,16 +295,13 @@ try {
   );
   showFallback();
 }
-igniteButton.disabled = false;
-setText("#ignite span", isFallback ? 'Mở quà' : igniteLabel);
 page.dataset.ready = "true";
-updateMotionChoice();
 motionQuery.addEventListener("change", (event) => {
   reducedMotion = event.matches;
   cake?.setReducedMotion(reducedMotion);
   if (reducedMotion) $("#confetti").replaceChildren();
   if (reducedMotion && flow.stage === 'burning') skipFire();
-  updateMotionChoice();
+  if (reducedMotion) letterInteraction.finishMotion();
 });
 window.addEventListener("pagehide", (event) => {
   music.stop();
@@ -313,5 +309,6 @@ window.addEventListener("pagehide", (event) => {
   if (event.persisted) return;
   clearTimeout(fallbackTimer);
   clearTimeout(confettiTimer);
+  letterInteraction.dispose();
   cake?.dispose();
 });

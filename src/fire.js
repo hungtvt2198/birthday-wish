@@ -15,6 +15,7 @@ export function createFire() {
       uStrength: { value: 0 },
       uIgnition: { value: 0 },
       uCamera: { value: new THREE.Vector3() },
+      uOrigin: { value: new THREE.Vector2(0.5, 0.5) },
     },
     vertexShader: `
       varying vec3 vPosition;
@@ -27,6 +28,7 @@ export function createFire() {
       precision highp float;
       varying vec3 vPosition;
       uniform vec3 uCamera;
+      uniform vec2 uOrigin;
       uniform float uTime, uRadius, uStrength, uIgnition;
 
       float hash(vec3 p) {
@@ -47,8 +49,8 @@ export function createFire() {
         return noise(p) * 0.7 + noise(p * 2.03 + 7.3) * 0.3;
       }
       vec2 intersection(vec3 ro, vec3 rd) {
-        vec3 a = (vec3(-1.9, -1.25, -1.9) - ro) / rd;
-        vec3 b = (vec3(1.9, 1.25, 1.9) - ro) / rd;
+        vec3 a = (vec3(-2.4, -1.25, -2.4) - ro) / rd;
+        vec3 b = (vec3(2.4, 1.25, 2.4) - ro) / rd;
         vec3 near = min(a,b), far = max(a,b);
         return vec2(max(max(near.x, near.y), near.z), min(min(far.x, far.y), far.z));
       }
@@ -73,15 +75,15 @@ export function createFire() {
           float billow = turbulence(flow);
           vec2 wind = vec2(-0.14 * height + sin(height * 3.0 - uTime * 2.0) * height * 0.065,
                            cos(height * 2.3 - uTime * 1.7) * height * 0.05);
-          float distanceToEdge = length(uv - wind - vec2(0.20, 0.65)) - max(uRadius, 0.0);
+          float distanceToEdge = length(uv - wind - uOrigin) - max(uRadius, 0.0);
           float flameHeight = 0.65 + billow * 1.25;
           float taper = max(0.0, 1.0 - height / flameHeight);
           float width = 0.025 + taper * 0.105;
           float sheet = max(0.0, 1.0 - abs(distanceToEdge) / width);
           sheet *= smoothstep(0.14, 0.66, billow) * taper * onCake;
 
-          // The reference starts with one tall, leaning flare at the left.
-          vec2 center = vec2(-0.849, -0.4245);
+          // Start the ignition column exactly where the pointer hit the face.
+          vec2 center = vec2(uOrigin.x - 0.5, 0.5 - uOrigin.y) * 2.83;
           center.x -= height * 0.38;
           center += vec2(sin(height * 3.0 - uTime * 2.8), cos(height * 2.0 - uTime * 1.8)) * height * 0.08;
           float torchTaper = max(0.0, 1.0 - height / 2.25);
@@ -103,12 +105,13 @@ export function createFire() {
       }
     `,
   });
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.5, 3.8), material);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.5, 4.8), material);
   mesh.position.y = 2.36;
   mesh.renderOrder = 3;
   mesh.visible = false;
   return {
     mesh,
+    setOrigin(origin) { material.uniforms.uOrigin.value.set(origin.x, origin.y); },
     update(time, frame, cameraPosition) {
       mesh.visible = frame.strength > 0.001;
       material.uniforms.uTime.value = time;

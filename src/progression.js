@@ -3,7 +3,9 @@ export function createProgression(onChange = () => {}) {
   const next = {
     ready: { ignite: "burning" },
     burning: { finish: "revealed" },
-    revealed: { open: "letter" },
+    revealed: { open: "envelope" },
+    envelope: { unseal: 'opening', close: 'revealed' },
+    opening: { unfold: 'letter', close: 'revealed' },
     letter: { close: "revealed" },
   };
   return {

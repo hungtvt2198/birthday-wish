@@ -15,11 +15,17 @@ test("the envelope opens only after the cake finishes burning", () => {
   assert.equal(flow.send("finish"), true);
   assert.equal(flow.stage, "revealed");
   assert.equal(flow.send("open"), true);
-  assert.equal(flow.stage, "letter");
+  assert.equal(flow.stage, "envelope");
+  assert.equal(flow.send('unfold'), false);
+  assert.equal(flow.send('unseal'), true);
+  assert.equal(flow.stage, 'opening');
+  assert.equal(flow.send('unseal'), false);
+  assert.equal(flow.send('unfold'), true);
+  assert.equal(flow.stage, 'letter');
   assert.equal(flow.send("open"), false);
   assert.equal(flow.send("close"), true);
   assert.equal(flow.stage, "revealed");
-  assert.deepEqual(updates, ["burning", "revealed", "letter", "revealed"]);
+  assert.deepEqual(updates, ["burning", "revealed", "envelope", "opening", "letter", "revealed"]);
 });
 
 test("replay during a burn blocks a stale completion and hides the letter", () => {
