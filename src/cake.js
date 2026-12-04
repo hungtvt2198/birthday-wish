@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { config } from "./config.js";
+import { getBurnDuration, getBurnFrame } from "./burn.js";
+import { createFire } from "./fire.js";
 
 function canvasTexture(draw) {
   const canvas = document.createElement("canvas");
@@ -156,13 +158,13 @@ export function createCake(
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.05;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
   camera.position.set(0, 5.5, 7.8);
   camera.lookAt(0, 0.6, 0);
-  scene.add(new THREE.HemisphereLight(0xfffbef, 0xc2a6a4, 2.6));
-  const key = new THREE.DirectionalLight(0xfff8ec, 3.2);
+  scene.add(new THREE.HemisphereLight(0xfffbef, 0xb39c99, 1.65));
+  const key = new THREE.DirectionalLight(0xfff8ec, 2.5);
   key.position.set(-3.5, 7, 5);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
@@ -194,7 +196,7 @@ export function createCake(
   scene.add(shadow);
 
   const cake = new THREE.Group();
-  cake.rotation.y = -0.1;
+  cake.rotation.y = -0.4;
   scene.add(cake);
   const cream = new THREE.MeshStandardMaterial({
     color: 0xfff9eb,
@@ -288,6 +290,7 @@ export function createCake(
   );
   secret.rotation.x = -Math.PI / 2;
   const burn = { value: -0.2 };
+  const heat = { value: 0 };
   const topMaterial = new THREE.MeshBasicMaterial({
     map: calendarTexture(),
     toneMapped: false,
@@ -296,6 +299,7 @@ export function createCake(
   });
   topMaterial.onBeforeCompile = (shader) => {
     shader.uniforms.uBurn = burn;
+    shader.uniforms.uFireHeat = heat;
     shader.vertexShader =
       "varying vec2 vBurnUv;\n" +
       shader.vertexShader.replace(
@@ -303,7 +307,7 @@ export function createCake(
         "#include <uv_vertex>\nvBurnUv = uv;",
       );
     shader.fragmentShader =
-      "uniform float uBurn; varying vec2 vBurnUv;\n" +
+      "uniform float uBurn; uniform float uFireHeat; varying vec2 vBurnUv;\n" +
       shader.fragmentShader.replace(
         "#include <map_fragment>",
         `
@@ -314,48 +318,22 @@ export function createCake(
       float edge = 1.0 - smoothstep(0.0, 0.035, d - uBurn);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.22, 0.075, 0.02), edge * 0.95);
       diffuseColor.rgb += vec3(1.0, 0.25, 0.01) * edge * 0.55;
+      float glow = uFireHeat * (0.10 + 0.34 * exp(-abs(d - uBurn) * 7.0));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.86, 0.46), glow);
     `,
       );
   };
   const top = add(new THREE.CircleGeometry(1.415, 96), topMaterial, 1.113);
   top.rotation.x = -Math.PI / 2;
 
-  // Small overlapping flame sprites follow the moving burn edge.
-  const flameCanvas = document.createElement("canvas");
-  flameCanvas.width = 64;
-  flameCanvas.height = 128;
-  const fctx = flameCanvas.getContext("2d");
-  const flameGradient = fctx.createRadialGradient(32, 96, 2, 32, 75, 48);
-  flameGradient.addColorStop(0, "#fff7a8");
-  flameGradient.addColorStop(0.25, "#ffcd49");
-  flameGradient.addColorStop(0.6, "#f8791c");
-  flameGradient.addColorStop(1, "#f8791c00");
-  fctx.fillStyle = flameGradient;
-  fctx.beginPath();
-  fctx.moveTo(32, 2);
-  fctx.bezierCurveTo(64, 66, 60, 120, 32, 126);
-  fctx.bezierCurveTo(2, 120, 5, 65, 32, 2);
-  fctx.fill();
-  const flameTexture = new THREE.CanvasTexture(flameCanvas);
-  flameTexture.colorSpace = THREE.SRGBColorSpace;
-  const flames = new THREE.Group();
-  cake.add(flames);
-  for (let i = 0; i < 32; i++) {
-    const sprite = new THREE.Sprite(
-      new THREE.SpriteMaterial({
-        map: flameTexture,
-        transparent: true,
-        depthWrite: false,
-        toneMapped: false,
-        opacity: 0,
-      }),
-    );
-    flames.add(sprite);
-  }
+  const fire = createFire();
+  cake.add(fire.mesh);
   let phase = "ready",
     burnElapsed = 0,
     elapsed = 0,
     targetRotation = -0.1,
+    cameraPitch = 0.56,
+    targetPitch = 0.56,
     pointer = null,
     entrance = 0;
   const raycaster = new THREE.Raycaster(),
@@ -368,6 +346,7 @@ export function createCake(
       x: e.clientX,
       y: e.clientY,
       previousX: e.clientX,
+      previousY: e.clientY,
       distance: 0,
     };
     canvas.setPointerCapture(e.pointerId);
@@ -385,7 +364,9 @@ export function createCake(
         Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y),
       );
       targetRotation += (e.clientX - pointer.previousX) * 0.008;
+      targetPitch = THREE.MathUtils.clamp(targetPitch + (e.clientY - pointer.previousY) * 0.004, 0.28, 1.05);
       pointer.previousX = e.clientX;
+      pointer.previousY = e.clientY;
     },
     { signal: listeners.signal },
   );
@@ -420,9 +401,12 @@ export function createCake(
   canvas.addEventListener(
     "keydown",
     (e) => {
-      if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
         e.preventDefault();
-        targetRotation += e.key === "ArrowLeft" ? -0.25 : 0.25;
+        if (e.key === "ArrowLeft") targetRotation -= 0.25;
+        if (e.key === "ArrowRight") targetRotation += 0.25;
+        if (e.key === "ArrowUp") targetPitch = Math.min(1.05, targetPitch + 0.1);
+        if (e.key === "ArrowDown") targetPitch = Math.max(0.28, targetPitch - 0.1);
         onInteraction?.();
       } else if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
@@ -458,43 +442,32 @@ export function createCake(
   renderer.setAnimationLoop(() => {
     timer.update();
     if (document.hidden) return;
-    const delta = Math.min(timer.getDelta(), 0.05);
+    const delta = Math.min(timer.getDelta(), 0.25);
     elapsed += delta;
     entrance = Math.min(1, entrance + delta / 1.2);
     cake.position.y = reducedMotion ? 0 : -0.18 * (1 - entrance) ** 3;
     cake.rotation.y +=
       (targetRotation - cake.rotation.y) *
       (reducedMotion ? 1 : Math.min(1, delta * 9));
+    cameraPitch += (targetPitch - cameraPitch) * (reducedMotion ? 1 : Math.min(1, delta * 9));
+    camera.position.set(0, 0.6 + Math.sin(cameraPitch) * 9.3, Math.cos(cameraPitch) * 9.3);
+    camera.lookAt(0, 0.6, 0);
     if (phase === "burning") {
       burnElapsed += delta;
-      const duration = reducedMotion ? 0.5 : 4.8;
-      const t = Math.min(1, burnElapsed / duration);
-      burn.value = t * 1.25;
-      firelight.intensity = reducedMotion
-        ? 0
-        : Math.sin(t * Math.PI) * (6 + Math.sin(elapsed * 23));
-      flames.children.forEach((sprite, i) => {
-        const a = (i / 32) * Math.PI * 2;
-        const u = 0.2 + Math.cos(a) * burn.value;
-        const v = 0.65 + Math.sin(a) * burn.value;
-        const inside = Math.hypot(u - 0.5, v - 0.5) < 0.495;
-        sprite.position.set((u - 0.5) * 2.83, 1.34, -(v - 0.5) * 2.83);
-        const flicker = 0.7 + Math.sin(elapsed * 18 + i * 2) * 0.2;
-        sprite.scale.set(
-          0.32 * flicker,
-          (0.55 + Math.sin(elapsed * 11 + i) * 0.18) * flicker,
-          1,
-        );
-        sprite.material.opacity =
-          !reducedMotion && inside && t < 0.98 ? 0.9 : 0;
-      });
-      if (t === 1) {
+      const frame = getBurnFrame(burnElapsed, getBurnDuration(config.fire?.duration, reducedMotion));
+      burn.value = frame.radius;
+      heat.value = reducedMotion ? 0 : frame.strength;
+      secret.material.color.setRGB(1, 1 - heat.value * 0.06, 1 - heat.value * 0.23);
+      if (reducedMotion) fire.reset();
+      else fire.update(elapsed, frame, camera.position);
+      firelight.intensity = reducedMotion ? 0 : frame.strength * (4 + Math.sin(elapsed * 17) * 0.45);
+      if (frame.finished) {
         phase = "revealed";
         top.visible = false;
         firelight.intensity = 0;
-        flames.children.forEach((sprite) => {
-          sprite.material.opacity = 0;
-        });
+        fire.reset();
+        heat.value = 0;
+        secret.material.color.setRGB(1, 1, 1);
         onBurnComplete();
       }
     }
@@ -510,13 +483,14 @@ export function createCake(
       phase = "ready";
       burnElapsed = 0;
       burn.value = -0.2;
+      heat.value = 0;
+      secret.material.color.setRGB(1, 1, 1);
       top.visible = true;
       firelight.intensity = 0;
       targetRotation = -0.1;
+      targetPitch = 0.56;
       pointer = null;
-      flames.children.forEach((sprite) => {
-        sprite.material.opacity = 0;
-      });
+      fire.reset();
     },
     resize,
     setReducedMotion(value) {

@@ -277,7 +277,7 @@ h1 {
   position: absolute;
   inset: 0;
   z-index: 2;
-  touch-action: pan-y;
+  touch-action: none;
   cursor: grab;
   border-radius: 40%;
 }

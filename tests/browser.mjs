@@ -1,6 +1,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
+import { config } from '../src/config.js';
 
 await mkdir("test-results", { recursive: true });
 const base = process.env.BIRTHDAY_TEST_URL || "http://127.0.0.1:5173";
@@ -22,7 +23,7 @@ async function stage(page, expected) {
   await page.waitForFunction(
     (s) => document.querySelector(".gift-page").dataset.stage === s,
     expected,
-    { timeout: 30000 },
+    { timeout: 45000 },
   );
 }
 async function check(name, fn) {
@@ -60,6 +61,20 @@ try {
     await page.mouse.up();
     await stage(page, "ready");
   });
+  await check('dragging vertically changes the 3D viewing angle without igniting', async () => {
+    await page.waitForTimeout(400);
+    const before = await page.locator('#cake').screenshot();
+    const rect = await page.locator('#cake').boundingBox();
+    await page.mouse.move(rect.x + rect.width * 0.55, rect.y + rect.height * 0.45);
+    await page.mouse.down();
+    await page.mouse.move(rect.x + rect.width * 0.55, rect.y + rect.height * 0.65, { steps: 10 });
+    await page.mouse.up();
+    await page.waitForTimeout(450);
+    const after = await page.locator('#cake').screenshot();
+    assert.equal(before.equals(after), false);
+    await stage(page, 'ready');
+    await page.screenshot({ path: 'test-results/cake-tilted.png', fullPage: true });
+  });
   await check("replay during burning cancels its completion", async () => {
     await page.click("#ignite");
     await stage(page, "burning");
@@ -78,6 +93,10 @@ try {
       path: "test-results/desktop-burning.png",
       fullPage: true,
     });
+    await page.waitForTimeout(5500);
+    assert.equal(await page.locator('.gift-page').getAttribute('data-stage'), 'burning', 'flames must remain visible past seven seconds');
+    assert.equal(await page.locator('#envelope').isVisible(), false);
+    await page.screenshot({ path: 'test-results/desktop-fire-slow.png', fullPage: true });
     await stage(page, "revealed");
     assert.equal(await page.locator("#envelope").isVisible(), true);
     assert.equal(await page.locator("#letter").isVisible(), false);
@@ -93,9 +112,9 @@ try {
       await page.keyboard.press("Enter");
       await stage(page, "letter");
       assert.equal(await page.locator("#letter").isVisible(), true);
-      assert.match(
+      assert.equal(
         await page.locator("#sender").innerText(),
-        /Một người luôn thương bạn/,
+        config.sender,
       );
       await page.screenshot({
         path: "test-results/desktop-letter.png",

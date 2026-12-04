@@ -35,6 +35,12 @@ Nội dung được đặt bằng `textContent`, nên dấu ngoặc hoặc thẻ
 
 Trang người nhận không có giao diện chỉnh sửa. Đây là website tĩnh: người có kỹ năng vẫn có thể đọc nội dung từ source đã tải xuống; không đặt mật khẩu hay dữ liệu bí mật trong cấu hình. Hiệu ứng chỉ giấu nội dung trong giao diện cho đến đúng bước.
 
+## Chỉnh thời gian cháy
+
+Trong `src/config.js`, sửa `fire.duration` (giây). Mặc định là **14 giây**, có thể đặt từ 8 đến 40 giây. Hiệu ứng có ngọn lửa khởi đầu cao, dải lửa lan dần trên lớp lịch và phần lửa tắt ở cuối. Phong bì chỉ xuất hiện sau khi toàn bộ hiệu ứng hoàn tất.
+
+Lửa được dựng bằng một thể tích 3D có trường mật độ biến đổi theo thời gian, lõi trắng vàng và viền cam, dựa trên video tham chiếu. Nếu hệ điều hành bật giảm chuyển động, hiệu ứng rút ngắn còn 0,6 giây và tắt lửa chuyển động.
+
 ## Đặt nhạc nền MP3
 
 1. Đặt file nhạc của bạn vào `public/music/birthday.mp3`.
@@ -66,7 +72,7 @@ Sau khi đổi cấu hình hoặc nhạc, chạy build và triển khai lại `d
 
 ## Tương tác và khả năng truy cập
 
-- Kéo ngang để xoay bánh, hoặc focus vào bánh rồi dùng phím trái/phải.
+- Bánh là vật thể Three.js có thân, đế, viền kem và các chi tiết bằng hình học 3D. Kéo ngang để xoay 360°, kéo dọc để thay đổi góc nhìn; hoặc focus vào bánh rồi dùng bốn phím mũi tên. Có thể cuộn trang ở ngoài vùng bánh.
 - Chạm mặt bánh, nhấn Enter/Space khi focus bánh, hoặc bấm “Thắp điều bất ngờ”.
 - Sau khi cháy xong, chạm phong bì để mở thiệp. Escape hoặc nút đóng để quay lại bánh; có thể mở phong bì lại để đọc lại.
 - “Chơi lại” khôi phục bánh và ẩn phong bì cho đến lần đốt tiếp theo.

@@ -15,10 +15,13 @@ export const config = {
     "Cảm ơn vì đã có mặt trên thế giới này. Hôm nay và cả những ngày sau nữa, hãy luôn hạnh phúc theo cách của riêng bạn nhé.",
   ],
   closing: "Gửi bạn tất cả những điều tốt lành,",
+  fire: {
+    duration: 14, // Thời gian cháy (giây), từ 8 đến 40. Tăng để lửa cháy chậm hơn.
+  },
   music: {
     enabled: true, // false: không tự phát sau tương tác, vẫn bật được bằng nút nhạc.
-    src: "", // Ví dụ '/music/birthday.mp3'. Để trống: giai điệu nhẹ tạo bằng Web Audio.
-    volume: 0.25, // Từ 0 đến 1.
+    src: "E:\\Birthday\\hpbd.m4a", // Ví dụ '/music/birthday.mp3'. Để trống: giai điệu nhẹ tạo bằng Web Audio.
+    volume: 0.5, // Từ 0 đến 1.
     loop: true,
   },
 };

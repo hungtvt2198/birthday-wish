@@ -57,12 +57,12 @@ document.querySelector("#app").innerHTML = `
         <div class="cake-halo" aria-hidden="true"></div>
         <svg class="doodle doodle-spark" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5c0 32-13 45-45 45 32 0 45 13 45 45 0-32 13-45 45-45C63 50 50 37 50 5Z"/><path d="m82 8 1 12M77 14h12"/></svg>
         <svg class="doodle doodle-heart" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 74C-5 44 14 0 41 21c5 4 7 8 9 12 6-31 47-30 41 0-3 15-24 29-41 41Z"/></svg>
-        <canvas id="cake" tabindex="0" role="img" aria-label="Bánh kem 3D. Kéo ngang hoặc dùng phím mũi tên để xoay. Chạm mặt bánh hoặc nhấn Enter để thắp điều bất ngờ." aria-describedby="cake-hint"></canvas>
+        <canvas id="cake" tabindex="0" role="img" aria-label="Bánh kem 3D. Kéo hai chiều hoặc dùng các phím mũi tên để xoay và nghiêng bánh. Chạm mặt bánh hoặc nhấn Enter để thắp điều bất ngờ." aria-describedby="cake-hint"></canvas>
         <div class="fallback-cake" id="fallback-cake" hidden role="img" aria-label="Bánh sinh nhật phủ kem trắng">
           <div class="fallback-top"><span id="fallback-calendar">Happy<br>Birthday</span><span id="fallback-message" hidden></span></div><div class="fallback-body"></div><div class="fallback-board"></div>
         </div>
         <div class="cake-annotation handwritten" aria-hidden="true">được làm bằng<br>thật nhiều thương yêu<svg viewBox="0 0 100 60"><path d="M5 5C55 0 90 15 80 50m-9-10 9 10 8-13"/></svg></div>
-        <p class="cake-hint" id="cake-hint">Kéo nhẹ để ngắm bánh · Chạm để khám phá</p>
+        <p class="cake-hint" id="cake-hint">Kéo để xoay, nghiêng bánh · Chạm để khám phá</p>
         <p class="cake-description">Một chiếc bánh. Một điều bất ngờ. Chỉ dành cho bạn.</p>
       </section>
     </main>
@@ -193,7 +193,7 @@ const flow = createProgression((stage) => {
       "#cake-hint",
       isFallback
         ? "Chạm nút để khám phá bí mật trên bánh."
-        : "Kéo nhẹ để ngắm bánh · Chạm để khám phá",
+        : "Kéo để xoay, nghiêng bánh · Chạm để khám phá",
     );
     setText("#status", "Bánh sinh nhật đã sẵn sàng cho một điều ước mới.");
     $("#fallback-calendar").hidden = false;
