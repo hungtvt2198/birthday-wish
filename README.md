@@ -1,0 +1,90 @@
+# Một điều ước dành riêng cho bạn
+
+Website sinh nhật tương tác bằng JavaScript và Three.js. Trình tự: **bánh kem → xoay/chạm → đốt lớp lịch → lộ thông điệp → mở phong bì → đọc lời chúc**. Tất cả diễn ra trong cùng một trang.
+
+## Chạy trên máy
+
+Cần Node.js 22.12 trở lên hoặc bản Node.js mới hơn được Vite hỗ trợ.
+
+```powershell
+cd E:\Birthday\birthday-wish
+npm install
+npm run dev
+```
+
+Mở địa chỉ Local được in trong terminal. Để điện thoại cùng mạng LAN truy cập, chạy `npm run dev -- --host 0.0.0.0`, sau đó mở địa chỉ IP của máy tính với cổng được in. Windows có thể cần cho phép Node.js qua tường lửa của mạng riêng.
+
+## Đổi tên và lời chúc
+
+Sửa **`src/config.js`**. Các nội dung hiện tại là mẫu để bạn thay:
+
+| Thuộc tính    | Nội dung                                                                   |
+| ------------- | -------------------------------------------------------------------------- |
+| `recipient`   | Tên người nhận                                                             |
+| `sender`      | Tên người gửi, xuất hiện trong thiệp                                       |
+| `birthday`    | Ngày sinh nhật dạng `YYYY-MM-DD`, ví dụ `2026-12-04`                       |
+| `intro`       | Câu dẫn đầu trang                                                          |
+| `headline`    | Tiêu đề trang; `\n` để xuống dòng                                          |
+| `invitation`  | Mô tả ngắn dưới tiêu đề                                                    |
+| `cakeMessage` | Chữ trên bánh sau khi cháy; nên dùng câu ngắn, có thể xuống dòng bằng `\n` |
+| `letterTitle` | Tiêu đề trong thiệp                                                        |
+| `wishes`      | Danh sách các đoạn lời chúc, mỗi đoạn là một chuỗi                         |
+| `closing`     | Lời kết phía trên chữ ký                                                   |
+
+Nội dung được đặt bằng `textContent`, nên dấu ngoặc hoặc thẻ HTML trong lời chúc chỉ được hiển thị như văn bản. Không cần viết HTML.
+
+Trang người nhận không có giao diện chỉnh sửa. Đây là website tĩnh: người có kỹ năng vẫn có thể đọc nội dung từ source đã tải xuống; không đặt mật khẩu hay dữ liệu bí mật trong cấu hình. Hiệu ứng chỉ giấu nội dung trong giao diện cho đến đúng bước.
+
+## Đặt nhạc nền MP3
+
+1. Đặt file nhạc của bạn vào `public/music/birthday.mp3`.
+2. Trong `src/config.js`, đặt:
+
+```js
+music: {
+  enabled: true,
+  src: '/music/birthday.mp3',
+  volume: 0.25,
+  loop: true,
+},
+```
+
+`enabled: true` cho phép bắt đầu nhạc sau tương tác đầu tiên với bánh. `false` để người nhận chủ động bật bằng nút nhạc. Nút bật/tắt luôn hiện. Nhạc không tự phát khi vừa tải trang, do chính sách trình duyệt.
+
+Để `src: ''` dùng giai điệu nhẹ được tổng hợp bằng Web Audio; không cần file nhạc hoặc dịch vụ ngoài. Chơi lại phần quà giữ nguyên lựa chọn bật/tắt nhạc và không phát thêm một bản nhạc khác. Nếu MP3 thiếu hoặc bị chặn, trang có thông báo và người nhận vẫn mở quà bình thường.
+
+## Build và đưa lên hosting
+
+```powershell
+npm run build
+npm run preview
+```
+
+Thư mục **`dist/`** là website đã build. Có thể dùng hosting tĩnh phục vụ tại gốc domain, hỗ trợ HTTPS và các tệp JS/CSS/font/MP3. Không mở `index.html` bằng `file://`; hãy dùng máy chủ web.
+
+Sau khi đổi cấu hình hoặc nhạc, chạy build và triển khai lại `dist/`. `.openai/hosting.json` chứa ID của Site đã đăng ký cho dự án này; không tạo Site khác khi cập nhật cùng dự án. Site mới dùng chế độ riêng tư mặc định, chưa dành cho người nhận bên ngoài cho tới khi chủ sở hữu thay đổi quyền chia sẻ trong Sites.
+
+## Tương tác và khả năng truy cập
+
+- Kéo ngang để xoay bánh, hoặc focus vào bánh rồi dùng phím trái/phải.
+- Chạm mặt bánh, nhấn Enter/Space khi focus bánh, hoặc bấm “Thắp điều bất ngờ”.
+- Sau khi cháy xong, chạm phong bì để mở thiệp. Escape hoặc nút đóng để quay lại bánh; có thể mở phong bì lại để đọc lại.
+- “Chơi lại” khôi phục bánh và ẩn phong bì cho đến lần đốt tiếp theo.
+- Khi bật giảm chuyển động ở hệ điều hành, hiệu ứng cháy được rút ngắn, bỏ giấy mừng và chuyển cảnh mạnh.
+- Nếu trình duyệt không có WebGL, một bánh minh họa thay thế vẫn cho phép mở thông điệp và thiệp bằng nút.
+- Không cần cấp quyền micro, camera hay cảm biến.
+
+## Kiểm tra
+
+```powershell
+npm test
+npm run build
+# Mở npm run dev ở một terminal khác rồi chạy:
+npm run test:browser
+```
+
+Kiểm tra trình duyệt dùng Chrome cài sẵn cùng Playwright, bao gồm máy tính, điện thoại, bàn phím, chơi lại giữa lúc cháy, giảm chuyển động, WebGL không khả dụng và MP3 thiếu. Ảnh kiểm tra lưu trong `test-results/` (không xuất bản). Kiểm tra tự động điện thoại là giả lập Chromium, không thay thế kiểm tra trên thiết bị iOS/Android thật.
+
+## Tài nguyên
+
+Bánh được dựng bằng hình học 3D và texture canvas, dựa trên đặc điểm quan sát trong video người dùng cung cấp. Video không được nhúng hay xuất bản. Phông chữ Be Vietnam Pro và Playfair Display được lưu trong `public/fonts/` cùng giấy phép SIL Open Font License. Không có theo dõi người dùng hoặc kết nối dịch vụ nhạc bên ngoài.

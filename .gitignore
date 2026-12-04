@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.sites.local/
+.superpowers/
+test-results/
+*.tar.gz
+.env
+.env.*
