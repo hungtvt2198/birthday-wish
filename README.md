@@ -37,7 +37,7 @@ Trang người nhận không có giao diện chỉnh sửa. Đây là website t�
 
 ## Chỉnh thời gian cháy
 
-Trong `src/config.js`, sửa `fire.duration` (giây). Mặc định là **14 giây**, có thể đặt từ 8 đến 40 giây. Hiệu ứng có ngọn lửa khởi đầu cao, dải lửa lan dần trên lớp lịch và phần lửa tắt ở cuối. Phong bì chỉ xuất hiện sau khi toàn bộ hiệu ứng hoàn tất.
+Trong `src/config.js`, sửa `fire.duration` (giây). Mặc định là **10 giây**, có thể đặt từ 8 đến 40 giây. Hiệu ứng có ngọn lửa khởi đầu cao, dải lửa lan dần trên lớp lịch và phần lửa tắt ở cuối. Phong bì chỉ xuất hiện sau khi toàn bộ hiệu ứng hoàn tất.
 
 Lửa được dựng bằng một thể tích 3D có trường mật độ biến đổi theo thời gian, lõi trắng vàng và viền cam, dựa trên video tham chiếu. Bấm “Thắp lửa” hoặc chạm bánh là chủ động xem hiệu ứng đầy đủ, kể cả khi hệ điều hành bật giảm chuyển động. Khi đó trang có thêm lựa chọn “Mở quà không hiệu ứng”. Trong lúc cháy luôn có nút “Bỏ qua hiệu ứng”.
 
@@ -78,7 +78,7 @@ Sau khi đổi cấu hình hoặc nhạc, chạy build và triển khai lại `d
 - Chạm mặt bánh, nhấn Enter/Space khi focus bánh, hoặc bấm “Thắp điều bất ngờ”.
 - Sau khi cháy xong, chạm phong bì để mở thiệp. Escape hoặc nút đóng để quay lại bánh; có thể mở phong bì lại để đọc lại.
 - “Chơi lại” khôi phục bánh và ẩn phong bì cho đến lần đốt tiếp theo.
-- Khi bật giảm chuyển động ở hệ điều hành, trang bỏ giấy mừng và chuyển cảnh mạnh; người nhận chủ động chọn xem lửa 14 giây hoặc mở quà không hiệu ứng. Nếu bật giảm chuyển động trong lúc đang cháy, trang dừng lửa và mở thông điệp.
+- Khi bật giảm chuyển động ở hệ điều hành, trang bỏ giấy mừng và chuyển cảnh mạnh; người nhận chủ động chọn xem lửa 10 giây hoặc mở quà không hiệu ứng. Nếu bật giảm chuyển động trong lúc đang cháy, trang dừng lửa và mở thông điệp.
 - Nếu trình duyệt không có WebGL, một bánh minh họa thay thế vẫn cho phép mở thông điệp và thiệp bằng nút.
 - Không cần cấp quyền micro, camera hay cảm biến.
 

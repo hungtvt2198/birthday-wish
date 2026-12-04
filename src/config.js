@@ -16,7 +16,7 @@ export const config = {
   ],
   closing: "Gửi bạn tất cả những điều tốt lành,",
   fire: {
-    duration: 14, // Thời gian cháy (giây), từ 8 đến 40. Tăng để lửa cháy chậm hơn.
+    duration: 10, // Thời gian cháy (giây), từ 8 đến 40. Tăng để lửa cháy chậm hơn.
   },
   music: {
     enabled: true, // false: không tự phát sau tương tác, vẫn bật được bằng nút nhạc.

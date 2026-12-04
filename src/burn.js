@@ -1,5 +1,5 @@
-export function getBurnDuration(seconds = 14) {
-  return Number.isFinite(seconds) ? Math.max(8, Math.min(40, seconds)) : 14;
+export function getBurnDuration(seconds = 10) {
+  return Number.isFinite(seconds) ? Math.max(8, Math.min(40, seconds)) : 10;
 }
 
 export function getBurnFrame(elapsed, duration) {
