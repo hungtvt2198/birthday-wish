@@ -439,6 +439,16 @@ export function createCake(
   resize();
   const timer = new THREE.Timer();
   timer.connect(document);
+  function reveal() {
+    if (phase === 'revealed') return;
+    phase = 'revealed';
+    top.visible = false;
+    firelight.intensity = 0;
+    fire.reset();
+    heat.value = 0;
+    secret.material.color.setRGB(1, 1, 1);
+    onBurnComplete();
+  }
   renderer.setAnimationLoop(() => {
     timer.update();
     if (document.hidden) return;
@@ -454,26 +464,20 @@ export function createCake(
     camera.lookAt(0, 0.6, 0);
     if (phase === "burning") {
       burnElapsed += delta;
-      const frame = getBurnFrame(burnElapsed, getBurnDuration(config.fire?.duration, reducedMotion));
+      const frame = getBurnFrame(burnElapsed, getBurnDuration(config.fire?.duration));
       burn.value = frame.radius;
-      heat.value = reducedMotion ? 0 : frame.strength;
+      heat.value = frame.strength;
       secret.material.color.setRGB(1, 1 - heat.value * 0.06, 1 - heat.value * 0.23);
-      if (reducedMotion) fire.reset();
-      else fire.update(elapsed, frame, camera.position);
-      firelight.intensity = reducedMotion ? 0 : frame.strength * (4 + Math.sin(elapsed * 17) * 0.45);
+      fire.update(elapsed, frame, camera.position);
+      firelight.intensity = frame.strength * (4 + Math.sin(elapsed * 17) * 0.45);
       if (frame.finished) {
-        phase = "revealed";
-        top.visible = false;
-        firelight.intensity = 0;
-        fire.reset();
-        heat.value = 0;
-        secret.material.color.setRGB(1, 1, 1);
-        onBurnComplete();
+        reveal();
       }
     }
     renderer.render(scene, camera);
   });
   return {
+    reveal,
     ignite() {
       if (phase !== "ready") return;
       phase = "burning";

@@ -1,5 +1,4 @@
-export function getBurnDuration(seconds = 14, reducedMotion = false) {
-  if (reducedMotion) return 0.6;
+export function getBurnDuration(seconds = 14) {
   return Number.isFinite(seconds) ? Math.max(8, Math.min(40, seconds)) : 14;
 }
 

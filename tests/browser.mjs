@@ -190,6 +190,10 @@ try {
   });
   await check("mobile reduced motion keeps the complete flow", async () => {
     await phone.locator("#ignite").tap();
+    await phone.waitForTimeout(1700);
+    assert.equal(await phone.locator('.gift-page').getAttribute('data-stage'), 'burning', 'explicit ignition must show flames even when the system requests reduced motion');
+    await phone.screenshot({ path: 'test-results/reduced-motion-explicit-fire.png', fullPage: true });
+    await phone.locator('#skip-fire').tap();
     await stage(phone, "revealed");
     assert.equal(await phone.locator("#confetti i").count(), 0);
     await phone.locator("#envelope").tap();
@@ -199,6 +203,14 @@ try {
       path: "test-results/mobile-letter.png",
       fullPage: true,
     });
+  });
+  await check('reduced-motion visitors can open the gift without the fire animation', async () => {
+    await phone.locator('#close-letter').tap();
+    await phone.locator('#replay').tap();
+    await phone.locator('#skip-fire').tap();
+    await stage(phone, 'revealed');
+    await phone.locator('#envelope').tap();
+    await stage(phone, 'letter');
   });
   await mobile.close();
 
@@ -216,6 +228,7 @@ try {
     "WebGL unavailable still allows cake, envelope and letter",
     async () => {
       assert.equal(await fallback.locator("#fallback-cake").isVisible(), true);
+      assert.equal(await fallback.locator('#ignite span').innerText(), 'Mở quà');
       await fallback.click("#ignite");
       await stage(fallback, "revealed");
       assert.equal(

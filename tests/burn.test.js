@@ -8,7 +8,7 @@ test('the default burn lasts 14 seconds, with a visible ignition and a slow reve
   assert.equal(getBurnDuration(), 14);
   assert.equal(getBurnDuration(20), 20);
   assert.equal(getBurnDuration(NaN), 14);
-  assert.equal(getBurnDuration(14, true), 0.6);
+  assert.equal(getBurnDuration(14, true), 14, 'a deliberately requested fire must not be silently shortened by the system motion preference');
   const start = getBurnFrame(0, 14);
   const middle = getBurnFrame(7, 14);
   assert.ok(start.radius < 0);

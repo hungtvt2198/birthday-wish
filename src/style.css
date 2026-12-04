@@ -224,6 +224,17 @@ h1 {
   width: 18px;
   height: 18px;
 }
+.skip-fire-button {
+  display: block;
+  border: 0;
+  background: transparent;
+  color: var(--rose);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 0.8rem;
+  min-height: 44px;
+  padding: 8px 0;
+}
 .action-note {
   font-size: 0.7rem;
   color: #897a73;

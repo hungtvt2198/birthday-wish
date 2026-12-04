@@ -2,6 +2,7 @@ import "./style.css";
 import { config } from "./config.js";
 import { createProgression } from "./progression.js";
 import { createMusic } from "./audio.js";
+import { getBurnDuration } from './burn.js';
 
 const icons = {
   heart:
@@ -37,6 +38,7 @@ document.querySelector("#app").innerHTML = `
         <div class="gift-actions">
           <div id="ready-action">
             <button class="primary-button" id="ignite" disabled>${icon("flame")}<span>Đang chuẩn bị bánh…</span></button>
+            <button class="skip-fire-button" id="skip-fire" hidden>Mở quà không hiệu ứng</button>
             <p class="action-note" id="action-note">Có một bí mật nhỏ trên chiếc bánh này.</p>
           </div>
           <div class="envelope-dock" id="envelope-dock" hidden>
@@ -93,6 +95,7 @@ const page = $(".gift-page"),
   dialog = $("#letter");
 const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
 let reducedMotion = motionQuery.matches;
+const igniteLabel = `Thắp lửa (${getBurnDuration(config.fire?.duration)} giây)`;
 const setText = (selector, value) => {
   $(selector).textContent = value;
 };
@@ -161,6 +164,7 @@ const flow = createProgression((stage) => {
   $("#envelope-dock").hidden = !["revealed", "letter"].includes(stage);
   $("#ready-action").hidden = ["revealed", "letter"].includes(stage);
   igniteButton.disabled = stage !== "ready";
+  updateMotionChoice();
   if (stage === "burning") {
     setText("#ignite span", "Điều bất ngờ đang đến…");
     setText("#action-note", "Chờ một chút, lớp lịch đang cháy dần nhé.");
@@ -187,8 +191,7 @@ const flow = createProgression((stage) => {
     cake?.reset();
     if (dialog.open) dialog.close();
     envelope.classList.remove("opening");
-    setText("#ignite span", "Thắp điều bất ngờ");
-    setText("#action-note", "Có một bí mật nhỏ trên chiếc bánh này.");
+    setText("#ignite span", isFallback ? 'Mở quà' : igniteLabel);
     setText(
       "#cake-hint",
       isFallback
@@ -200,6 +203,27 @@ const flow = createProgression((stage) => {
     $("#fallback-message").hidden = true;
   }
 });
+
+function updateMotionChoice() {
+  const stage = page.dataset.stage;
+  $('#skip-fire').hidden = !(stage === 'burning' || (stage === 'ready' && reducedMotion && !isFallback));
+  setText('#skip-fire', stage === 'burning' ? 'Bỏ qua hiệu ứng' : 'Mở quà không hiệu ứng');
+  if (stage === 'ready') {
+    setText('#action-note', reducedMotion && !isFallback
+      ? 'Bạn có thể xem lửa cháy chậm, hoặc mở quà không hiệu ứng.'
+      : 'Có một bí mật nhỏ trên chiếc bánh này.');
+  }
+}
+
+function skipFire() {
+  startMusicOnce();
+  if (flow.stage === 'ready') flow.send('ignite');
+  if (flow.stage !== 'burning') return;
+  clearTimeout(fallbackTimer);
+  if (cake && !isFallback) cake.reveal();
+  else flow.send('finish');
+}
+$('#skip-fire').addEventListener('click', skipFire);
 
 function ignite() {
   startMusicOnce();
@@ -242,6 +266,8 @@ dialog.addEventListener("close", () => {
 
 function showFallback() {
   isFallback = true;
+  if (flow.stage === 'ready') setText('#ignite span', 'Mở quà');
+  updateMotionChoice();
   $("#cake").hidden = true;
   $("#fallback-cake").hidden = false;
   setText("#cake-hint", "Chạm nút để khám phá bí mật trên bánh.");
@@ -271,12 +297,15 @@ try {
   showFallback();
 }
 igniteButton.disabled = false;
-setText("#ignite span", "Thắp điều bất ngờ");
+setText("#ignite span", isFallback ? 'Mở quà' : igniteLabel);
 page.dataset.ready = "true";
+updateMotionChoice();
 motionQuery.addEventListener("change", (event) => {
   reducedMotion = event.matches;
   cake?.setReducedMotion(reducedMotion);
   if (reducedMotion) $("#confetti").replaceChildren();
+  if (reducedMotion && flow.stage === 'burning') skipFire();
+  updateMotionChoice();
 });
 window.addEventListener("pagehide", (event) => {
   music.stop();
