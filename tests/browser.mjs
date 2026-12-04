@@ -233,7 +233,7 @@ try {
   await missingContext.route("**/src/config.js*", async (route) => {
     const response = await route.fetch();
     const body = (await response.text()).replace(
-      /src:\s*["']{2}/,
+      /src:\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/,
       'src: "/music/not-found.mp3"',
     );
     await route.fulfill({ response, body });

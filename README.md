@@ -57,6 +57,8 @@ music: {
 
 `enabled: true` cho phép bắt đầu nhạc sau tương tác đầu tiên với bánh. `false` để người nhận chủ động bật bằng nút nhạc. Nút bật/tắt luôn hiện. Nhạc không tự phát khi vừa tải trang, do chính sách trình duyệt.
 
+Bản hiện tại dùng file AAC `public/music/hpbd.m4a` do bạn chọn, với đường dẫn `/music/hpbd.m4a` và âm lượng `0.5`. Không đặt đường dẫn ổ đĩa như `E:\Birthday\...` vào `music.src`, vì trình duyệt của người nhận không truy cập được ổ đĩa máy bạn.
+
 Để `src: ''` dùng giai điệu nhẹ được tổng hợp bằng Web Audio; không cần file nhạc hoặc dịch vụ ngoài. Chơi lại phần quà giữ nguyên lựa chọn bật/tắt nhạc và không phát thêm một bản nhạc khác. Nếu MP3 thiếu hoặc bị chặn, trang có thông báo và người nhận vẫn mở quà bình thường.
 
 ## Build và đưa lên hosting

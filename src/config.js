@@ -20,7 +20,7 @@ export const config = {
   },
   music: {
     enabled: true, // false: không tự phát sau tương tác, vẫn bật được bằng nút nhạc.
-    src: "E:\\Birthday\\hpbd.m4a", // Ví dụ '/music/birthday.mp3'. Để trống: giai điệu nhẹ tạo bằng Web Audio.
+    src: "/music/hpbd.m4a", // File trong public/music/. Để trống: giai điệu nhẹ tạo bằng Web Audio.
     volume: 0.5, // Từ 0 đến 1.
     loop: true,
   },
