@@ -106,6 +106,8 @@ Theo yêu cầu triển khai GitHub: repository `hungtvt2198/birthday-wish` dùn
 
 Đợt phát hành ngày 07/12/2026 theo yêu cầu gồm chữ tự ngắt dòng, lửa 3D mới và nội dung hiện tại của Phương Anh. Bản production được kiểm tra lại dưới `/birthday-wish/` trên desktop/điện thoại giả lập trước khi đẩy lên `gh-pages`. `npm run test:production` đối chiếu đúng mã tài nguyên của bản build và kiểm tra bánh/lửa/thư/chơi lại/nhạc; có thể dùng `BIRTHDAY_TEST_URL` để kiểm tra link online sau triển khai.
 
+Đã xuất bản source `410762d` qua commit `gh-pages` `1ad8c34`; GitHub Pages báo `built` và workflow thành công. Kiểm tra trực tiếp link online bằng `test:production` đạt ở cả desktop và điện thoại giả lập, đúng mã tài nguyên bản mới và không có lỗi JavaScript/shader/tài nguyên.
+
 1. Sửa source và kiểm tra local.
 2. Người dùng chạy `npm run dev` để xem kết quả và yêu cầu chỉnh tiếp.
 3. Ghi mỗi đợt thay đổi vào `CHANGELOG.md`, ghi rõ phần nào còn ở local.

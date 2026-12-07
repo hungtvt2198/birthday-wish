@@ -4,8 +4,12 @@ Ghi lại thay đổi của website theo từng đợt, mới nhất ở trên; 
 
 **Quy ước:** phần “Chưa phát hành” là source local mới; bản online chỉ được cập nhật khi người dùng yêu cầu rõ ràng. Khi sửa tiếp, thêm mục mới vào phần này hoặc bổ sung đúng đợt liên quan.
 
-## Bản phát hành GitHub Pages — 07/12/2026
+## Đã xuất bản — GitHub Pages (07/12/2026)
 
+- Website: https://hungtvt2198.github.io/birthday-wish/
+- Source đã build: `410762dc948ae040835894c7de0c5e84b1f47854`; bản xuất bản ở nhánh `gh-pages`, commit `1ad8c343defac14e81537e005eeb80794d32bfc3`.
+- GitHub Pages báo `built`; [pages build and deployment](https://github.com/hungtvt2198/birthday-wish/actions/runs/47751591959) hoàn tất thành công.
+- Đã kiểm tra trực tiếp website online bằng Chrome ở desktop và điện thoại giả lập: HTML tham chiếu đúng mã tài nguyên bản mới, bánh/lửa/phong bì/thư/chơi lại/nhạc hoạt động, không có lỗi JavaScript/shader hoặc tài nguyên tải lỗi. Các tệp bản xuất bản được đối chiếu trùng với `dist/`.
 - Triển khai theo yêu cầu “update và deploy phiên bản mới”, bao gồm chữ tự ngắt dòng/cỡ chữ, lửa 3D mới và nội dung Phương Anh hiện tại trong config.
 - Giữ nguyên thời gian cháy 1,5 giây, nhạc và cấu hình motion của người dùng.
 - Kiểm tra trước khi xuất bản: 21 logic đạt, build production thành công; bản build chạy dưới `/birthday-wish/` trên desktop và điện thoại giả lập, hoàn tất bánh/lửa/phong bì/thư/chơi lại/nhạc, không có lỗi JavaScript/shader hoặc tài nguyên tải lỗi.

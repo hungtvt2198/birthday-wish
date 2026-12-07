@@ -82,6 +82,8 @@ Bản hiện tại dùng file AAC `public/music/hpbd.m4a` do bạn chọn, với
 
 Website hiện tại: **https://hungtvt2198.github.io/birthday-wish/**. Mã nguồn: **https://github.com/hungtvt2198/birthday-wish**.
 
+Bản online cập nhật ngày **07/12/2026** gồm chữ tự ngắt dòng, lửa 3D mới và nội dung hiện tại trong config; đã kiểm tra trực tiếp trên desktop và điện thoại giả lập sau khi GitHub Pages xuất bản.
+
 Đợt triển khai GitHub sử dụng repository `hungtvt2198/birthday-wish`: nhánh `main` lưu source, nhánh `gh-pages` chứa nội dung đã build trong `dist/` cùng `.nojekyll`. GitHub Pages phục vụ từ gốc nhánh `gh-pages`. Chỉ cập nhật bản build online khi người dùng yêu cầu.
 
 `vite.config.js` dùng `base: './'` để tài nguyên chạy được dưới đường dẫn dự án như `/birthday-wish/`. Đường dẫn nhạc `/music/...` trong config được tự ghép với base khi chạy, nên giữ nguyên cách chỉnh nhạc hiện tại.
