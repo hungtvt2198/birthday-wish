@@ -1,6 +1,6 @@
 # Birthday Wish — Tổng quan dự án
 
-Cập nhật ngày 04/12/2026.
+Cập nhật ngày 07/12/2026.
 
 ## Mục đích
 
@@ -65,7 +65,8 @@ Các ghi chép thiết kế và kiểm tra nằm ở `../docs/superpowers/` tron
 | `src/cake.js` | Mô hình bánh xanh, vật liệu, ánh sáng, camera và nhận điểm chạm trên mặt bánh. |
 | `src/cake-decor.js` | Nơ/dải lụa hồng 3D, dây kem rủ và búp kem trang trí thân bánh. |
 | `src/calendar.js` | Bố cục ngày/tháng và chuyển đổi giữa vị trí vẽ lịch với tọa độ UV để chọn ngày chính xác. |
-| `src/fire.js` | Thể tích lửa 3D, trường mật độ, màu sắc và điểm bắt đầu cháy. |
+| `src/cake-text.js` | Tự ngắt dòng theo từ, cân đối dòng và chọn cỡ chữ vừa vùng trung tâm mặt bánh, giữ xuống dòng chủ động. |
+| `src/fire.js` | Thể tích lửa 3D, trường mật độ đi lên, màu sắc, tàn lửa và GLSL đường mép cháy dùng chung với giấy. |
 | `src/burn.js` | Xử lý thời gian, tọa độ xuất phát và bán kính cháy theo tiến trình. |
 | `src/progression.js` | Điều kiện chuyển giữa `ready`, `burning`, `revealed`, `envelope`, `opening`, `letter`. |
 | `src/letter.js` | Hai bước mở phong bì, chuyển động giấy, hiện chữ từ trái sang phải và hủy hiệu ứng khi đóng. |
@@ -80,8 +81,10 @@ Các ghi chép thiết kế và kiểm tra nằm ở `../docs/superpowers/` tron
 ## Cấu hình và hành vi hiện tại
 
 - Nội dung được sửa trong `src/config.js`; giao diện người nhận không có công cụ chỉnh sửa.
+- `cakeMessage` tự chia dòng và chọn cỡ chữ theo cả chiều rộng/chiều cao mặt bánh. Giữ xuống dòng bằng `\n`, không cắt ở dòng thứ ba; bố trí trái tim ngoài vùng chữ. Thay đổi này đang ở local từ 07/12/2026, chưa cập nhật bản GitHub Pages.
 - `fire.duration` tính bằng giây và nhận mọi số dương, gồm số thập phân. Giá trị không hợp lệ dùng thời gian dự phòng 10 giây. Hiện người dùng đặt **1,5 giây**; lửa lan ngay từ frame đầu, không giữ cột lửa đứng yên trước khi lan.
 - Chạm mặt bánh dùng đúng UV tại điểm chạm cho cả lớp mặt cháy và ngọn lửa. Enter/Space dùng vị trí ngày sinh nhật đã cấu hình. Đã bỏ cụm nút thắp lửa/bỏ qua hiệu ứng.
+- Lửa áp dụng chuyển động đi lên, nhỏ dần và mờ dần trong video hướng dẫn hạt lửa (Reddit `4duucilkdh9d1`). Mô phỏng vẫn là thể tích 3D với 128 mẫu theo tia nhìn, nhiễu liên tục, độ lệch lấy mẫu cố định và bỏ qua vùng rỗng để giảm chi phí. Giới hạn tàn lửa 64 hạt tái sử dụng; chơi lại xóa toàn bộ. Mép lửa/giấy dùng chung GLSL; ánh sáng vàng cam tập trung quanh đường cháy và dao động nhẹ.
 - Bánh xanh với kem trắng/nơ hồng được dựng bằng hình học 3D. Camera mặc định nhìn từ trên xuống và thấy toàn bộ bánh/đế; kéo ngang để xoay, kéo dọc để nghiêng. Đã bỏ nút phóng lịch. Ngày sinh nhật giữ một vòng đánh dấu.
 - Viền kem giữ cùng hướng khi xoay quanh 360°, hàng dưới nằm trên đế; nơ nằm ngoài viền kem. Ánh sáng nền và đèn bù giúp màu xanh/hồng sáng tươi hơn ở cả mặt sau.
 - Thẻ ngày, phong bì nhỏ, ngôi sao, chú thích và mũi tên có chuyển động CSS nhẹ. Phong bì dừng khi hover/focus/mở thư. `decorativeMotion: true` trong config bật các hiệu ứng được yêu cầu ở cả hai chế độ chuyển động của thiết bị; đặt `false` để tắt.
@@ -100,6 +103,8 @@ Các ghi chép thiết kế và kiểm tra nằm ở `../docs/superpowers/` tron
 Theo yêu cầu triển khai GitHub: repository `hungtvt2198/birthday-wish` dùng `main` cho source và `gh-pages` cho nội dung build. Giữ định danh Sites cũ để tham chiếu; lần triển khai này dùng GitHub Pages.
 
 Đường link đã xuất bản và kiểm tra: **https://hungtvt2198.github.io/birthday-wish/**. Source: **https://github.com/hungtvt2198/birthday-wish**. Bản production dùng đường dẫn tài nguyên tương đối và tự ghép base cho nhạc; đã kiểm tra trực tiếp trên máy tính/điện thoại giả lập, không có lỗi 404.
+
+Đợt phát hành ngày 07/12/2026 theo yêu cầu gồm chữ tự ngắt dòng, lửa 3D mới và nội dung hiện tại của Phương Anh. Bản production được kiểm tra lại dưới `/birthday-wish/` trên desktop/điện thoại giả lập trước khi đẩy lên `gh-pages`. `npm run test:production` đối chiếu đúng mã tài nguyên của bản build và kiểm tra bánh/lửa/thư/chơi lại/nhạc; có thể dùng `BIRTHDAY_TEST_URL` để kiểm tra link online sau triển khai.
 
 1. Sửa source và kiểm tra local.
 2. Người dùng chạy `npm run dev` để xem kết quả và yêu cầu chỉnh tiếp.
@@ -121,7 +126,10 @@ Kiểm tra khi phù hợp với thay đổi:
 npm test
 # Giữ npm run dev chạy ở terminal khác trước khi chạy lệnh dưới:
 npm run test:browser
+npm run test:fire
 npm run test:autoplay
 ```
 
-Mốc kiểm tra chức năng gần nhất: **15 kiểm tra logic, 32 kiểm tra trình duyệt và 9 kiểm tra autoplay đều đạt**. Kiểm tra autoplay dùng âm thanh gốc của Chrome, gồm quyền tự phát được cho phép/bị chặn, lần bấm/phím/chạm điện thoại đầu tiên, tắt thủ công và Web Audio đang chờ resume. Bộ trình duyệt còn kiểm tra viền kem đủ 360°, tốc độ motion tùy chỉnh và giá trị sai/thiếu, bố cục, lịch, mở thư, mất WebGL và nhạc lỗi. Kiểm tra điện thoại dùng giả lập Chrome; ảnh đối chiếu nằm trong `test-results/`. Xem `README.md` để biết chi tiết cấu hình và các lệnh build khi cần.
+Mốc kiểm tra local ngày 07/12: **21 kiểm tra logic, 34 kiểm tra trình duyệt và bộ shader lửa WebGL đều đạt**. Kiểm tra lửa đo sự thay đổi hai khung liên tiếp, xác nhận góc xoay vẫn hiển thị lửa, cháy hoàn tất và chơi lại; chụp ảnh trên bánh ở desktop/khung điện thoại. Nhịp khung hình đo được trong Chrome desktop ở viewport 390×844: trung vị 16,7 ms, p90 16,8 ms; đây không phải phép đo GPU điện thoại thật. Chỉ dùng thời gian 10 giây trong bộ thử lửa để quan sát rõ; file config người dùng vẫn giữ 1,5 giây, được kiểm tra bởi bộ tương tác thường.
+
+Đợt 07/12 còn bổ sung kiểm tra tự xuống dòng/cỡ chữ theo font Canvas thực tế, câu dài, dấu tiếng Việt và nhiều dòng chủ động. 9 kiểm tra autoplay đã đạt ở đợt trước; không thay đổi âm thanh trong đợt sửa lửa. Bộ trình duyệt kiểm tra bố cục, lịch, mở thư, motion, WebGL không khả dụng và nhạc lỗi. Kiểm tra điện thoại dùng giả lập Chrome; ảnh/metrics nằm trong `test-results/`. Xem `README.md` để biết cấu hình và các lệnh build khi cần.

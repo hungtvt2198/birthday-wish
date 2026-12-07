@@ -2,9 +2,10 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { config } from "./config.js";
 import { getBurnDuration, getBurnFrame, normalizeBurnOrigin } from "./burn.js";
-import { createFire } from "./fire.js";
+import { createFire, burnEdgeGLSL } from "./fire.js";
 import { getCalendarLayout, getCalendarDayAtUv } from './calendar.js';
 import { decorateCake } from './cake-decor.js';
+import { layoutCakeText } from './cake-text.js';
 
 function canvasTexture(draw) {
   const canvas = document.createElement("canvas");
@@ -71,29 +72,27 @@ function calendarTexture() {
 function secretTexture() {
   return canvasTexture((ctx) => {
     const positions = [
-      [300, 285, 16],
-      [635, 270, 24],
-      [750, 415, 13],
-      [240, 510, 14],
-      [390, 720, 22],
-      [698, 705, 18],
-      [530, 355, 10],
-      [810, 620, 11],
+      [290, 285, 14],
+      [512, 230, 12],
+      [735, 285, 18],
+      [120, 512, 11],
+      [904, 512, 11],
+      [290, 765, 14],
+      [512, 820, 10],
+      [735, 765, 13],
     ];
     positions.forEach((p) => heart(ctx, ...p));
     ctx.fillStyle = "#493331";
     ctx.textAlign = "center";
-    let fontSize = 108;
-    const lines = String(config.cakeMessage).split("\n").slice(0, 3);
-    do {
-      ctx.font = `italic ${fontSize}px Georgia`;
-      fontSize -= 2;
-    } while (
-      Math.max(...lines.map((line) => ctx.measureText(line).width)) > 700 &&
-      fontSize > 24
-    );
+    const { lines, fontSize, lineHeight } = layoutCakeText(config.cakeMessage, (text, size) => {
+      ctx.font = `italic ${size}px Georgia`;
+      const metrics = ctx.measureText(text);
+      return Math.max(metrics.width, 2 * metrics.actualBoundingBoxLeft, 2 * metrics.actualBoundingBoxRight);
+    });
+    ctx.font = `italic ${fontSize}px Georgia`;
+    ctx.textBaseline = 'middle';
     lines.forEach((line, i) =>
-      ctx.fillText(line, 512, 555 + (i - (lines.length - 1) / 2) * 100),
+      ctx.fillText(line, 512, 535 + (i - (lines.length - 1) / 2) * lineHeight),
     );
   });
 }
@@ -320,18 +319,17 @@ export function createCake(
         "#include <uv_vertex>\nvBurnUv = uv;",
       );
     shader.fragmentShader =
-      "uniform float uBurn; uniform float uFireHeat; uniform vec2 uOrigin; varying vec2 vBurnUv;\n" +
+      "uniform float uBurn; uniform float uFireHeat; uniform vec2 uOrigin; varying vec2 vBurnUv;\n" + burnEdgeGLSL +
       shader.fragmentShader.replace(
         "#include <map_fragment>",
         `
       #include <map_fragment>
-      float n = sin(vBurnUv.x * 95.0 + sin(vBurnUv.y * 67.0)) * 0.014 + sin(vBurnUv.y * 131.0) * 0.008;
-      float d = distance(vBurnUv, uOrigin) + n;
+      float d = burnEdgeDistance(vBurnUv, uOrigin);
       if (d < uBurn) discard;
       float edge = 1.0 - smoothstep(0.0, 0.035, d - uBurn);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.22, 0.075, 0.02), edge * 0.95);
       diffuseColor.rgb += vec3(1.0, 0.25, 0.01) * edge * 0.55;
-      float glow = uFireHeat * (0.10 + 0.34 * exp(-abs(d - uBurn) * 7.0));
+      float glow = uFireHeat * 0.28 * exp(-abs(d - uBurn) * 35.0);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.86, 0.46), glow);
     `,
       );
@@ -503,7 +501,7 @@ export function createCake(
       heat.value = frame.strength;
       secret.material.color.setRGB(1, 1 - heat.value * 0.06, 1 - heat.value * 0.23);
       fire.update(elapsed, frame, camera.position);
-      firelight.intensity = frame.strength * (4 + Math.sin(elapsed * 17) * 0.45);
+      firelight.intensity = frame.strength * (3.3 + Math.sin(elapsed * 6.3) * 0.18 + Math.sin(elapsed * 9.1 + 1) * 0.12);
       if (frame.finished) {
         reveal();
       }

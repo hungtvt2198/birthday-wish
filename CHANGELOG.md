@@ -1,8 +1,37 @@
 # Changelog
 
-Ghi lại thay đổi của website theo từng đợt, mới nhất ở trên. Các đợt dưới đây đều diễn ra ngày **04/12/2026**; thứ tự được khôi phục từ yêu cầu, mã nguồn, ghi chép kiểm tra và lịch sử Git.
+Ghi lại thay đổi của website theo từng đợt, mới nhất ở trên; đối chiếu với yêu cầu, mã nguồn, ghi chép kiểm tra và lịch sử Git.
 
 **Quy ước:** phần “Chưa phát hành” là source local mới; bản online chỉ được cập nhật khi người dùng yêu cầu rõ ràng. Khi sửa tiếp, thêm mục mới vào phần này hoặc bổ sung đúng đợt liên quan.
+
+## Bản phát hành GitHub Pages — 07/12/2026
+
+- Triển khai theo yêu cầu “update và deploy phiên bản mới”, bao gồm chữ tự ngắt dòng/cỡ chữ, lửa 3D mới và nội dung Phương Anh hiện tại trong config.
+- Giữ nguyên thời gian cháy 1,5 giây, nhạc và cấu hình motion của người dùng.
+- Kiểm tra trước khi xuất bản: 21 logic đạt, build production thành công; bản build chạy dưới `/birthday-wish/` trên desktop và điện thoại giả lập, hoàn tất bánh/lửa/phong bì/thư/chơi lại/nhạc, không có lỗi JavaScript/shader hoặc tài nguyên tải lỗi.
+- Thêm `npm run test:production` để đối chiếu đúng mã tài nguyên của bản build, nội dung và luồng tương tác trên địa chỉ production local hoặc online qua `BIRTHDAY_TEST_URL`.
+
+Các mục dưới ghi lại từng đợt chỉnh trước khi đóng gói bản phát hành này; ghi chú “chỉ local/chưa build” mô tả trạng thái của từng đợt lúc chỉnh.
+
+### 07/12/2026 — Làm mượt lửa 3D theo video hướng dẫn hạt lửa
+
+- Đã xem video Reddit `4duucilkdh9d1`, áp dụng chuyển động đi lên, nhỏ dần và mờ dần vào trường mật độ lửa 3D và tàn lửa. Video tham chiếu không được nhúng/xuất bản cùng website.
+- Làm lại ngọn lửa với chân bám giấy, thân thuôn, lõi vàng sáng và viền cam mềm; dùng nội suy nhiễu liên tục và luồng chuyển động chậm hơn. Giảm dao động ánh sáng và tập trung ánh nóng gần mép cháy.
+- Dùng chung hàm GLSL cho đường mép giấy và chân lửa để tránh lệch đường cháy. Giữ điểm bắt đầu theo vị trí click và giữ nguyên `fire.duration: 1.5` của người dùng; không thêm khoảng chờ trước khi lan.
+- Loại bỏ nhiễu lấy mẫu đổi theo thời gian; tăng chất lượng tích phân lên 128 mẫu với độ lệch nhỏ cố định. Cắt phần thể tích không có lửa và bỏ qua vùng rỗng trước khi tính nhiễu để giảm chi phí GPU. Đã sửa sọc lấy mẫu phát hiện khi xem ảnh góc thấp.
+- Thêm tối đa 64 tàn lửa tái sử dụng, bay lên/nhỏ dần/mờ dần và được xóa khi chơi lại; không thêm dependency.
+- Thêm `npm run test:fire`: chạy shader WebGL thật, kiểm tra lửa hiện rõ và chuyển động liên tục, có chiều sâu khi xoay, cháy hoàn tất và chơi lại; chụp desktop/khung điện thoại. Bộ thử tạm dùng 10 giây trong trình duyệt, không ghi đè config trên đĩa.
+- Kiểm tra local: 21 logic, 34 tương tác trình duyệt và bộ shader lửa đạt, không có lỗi JavaScript/shader. Nhịp khung hình Chrome desktop ở viewport 390×844: trung vị 16,7 ms, p90 16,8 ms; chưa đo trên GPU điện thoại thật. Rà soát độc lập không còn lỗi đáng kể sau khi sửa sọc.
+- Cập nhật README/PROJECT; chỉ sửa local, chưa build hoặc cập nhật GitHub Pages.
+
+### 07/12/2026 — Tự điều chỉnh chữ trên bánh theo nội dung
+
+- Thay cách thu nhỏ cả câu trên một dòng bằng tự ngắt theo từ, cân đối các dòng và chọn cỡ chữ lớn nhất phù hợp vùng trung tâm mặt bánh.
+- Với câu như “Happy Birthday, Phương Anh!”, ưu tiên hai dòng cân đối khi chỉ cần giảm cỡ chữ nhẹ để giữ lời chúc và tên dễ đọc.
+- Giữ dấu xuống dòng chủ động và toàn bộ nội dung; bỏ giới hạn cắt còn 3 dòng. Từ dài không có khoảng trắng được tách theo ký tự hoàn chỉnh, giữ dấu tiếng Việt.
+- Đo chiều ngang theo phông chữ Canvas thực tế, kiểm tra cả chiều cao; căn giữa các dòng và chuyển trái tim ra ngoài vùng chữ để tránh chồng lấp.
+- Thêm `src/cake-text.js`, kiểm tra logic và kiểm tra Canvas trên trình duyệt; cập nhật README/PROJECT. Giữ nguyên config người dùng, chưa build hoặc cập nhật GitHub Pages.
+- Kiểm tra đạt: 20 logic và 34 trình duyệt, không có lỗi JavaScript chưa xử lý. Câu mẫu hiện thành “Happy Birthday,” / “Phương Anh!” ở cỡ 93px trên texture; đã xem ảnh desktop/mobile, kiểm tra câu dài, dấu tiếng Việt và 4 dòng chủ động. Rà soát độc lập không phát hiện lỗi đáng kể.
 
 ## Đã xuất bản — GitHub Pages (04/12/2026)
 

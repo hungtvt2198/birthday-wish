@@ -57,3 +57,22 @@ test('fire is a three-dimensional volume with a camera-correct ray, rather than 
   fire.mesh.geometry.dispose();
   fire.mesh.material.dispose();
 });
+
+test('embers rise, shrink and fade, and replay clears the previous emission', () => {
+  const fire = createFire();
+  const camera = new THREE.Vector3(0, 5, 8);
+  fire.setOrigin({ x: 0.6, y: 0.4 });
+  for (let i = 0; i <= 12; i++) fire.update(i / 60, getBurnFrame(i / 60, 10), camera);
+  const embers = fire.mesh.children.find(child => child.isPoints);
+  assert.ok(embers, 'the volume should include rising embers');
+  const { position, aLife } = embers.geometry.attributes;
+  const index = Array.from(aLife.array).findIndex(value => value > 0.1);
+  assert.ok(index >= 0, 'ignition must emit visible particles');
+  const y = position.getY(index), life = aLife.getX(index);
+  fire.update(0.25, getBurnFrame(0.25, 10), camera);
+  assert.ok(position.getY(index) > y, 'hot particles rise');
+  assert.ok(aLife.getX(index) < life, 'remaining life controls shrinking and fading');
+  fire.reset();
+  assert.ok(aLife.array.every(value => value === 0));
+  fire.mesh.traverse(object => { object.geometry?.dispose(); object.material?.dispose(); });
+});

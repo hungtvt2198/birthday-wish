@@ -28,7 +28,7 @@ Sửa **`src/config.js`**. Các nội dung hiện tại là mẫu để bạn th
 | `intro`       | Câu dẫn đầu trang                                                          |
 | `headline`    | Tiêu đề trang; `\n` để xuống dòng                                          |
 | `invitation`  | Mô tả ngắn dưới tiêu đề                                                    |
-| `cakeMessage` | Chữ trên bánh sau khi cháy; nên dùng câu ngắn, có thể xuống dòng bằng `\n` |
+| `cakeMessage` | Chữ trên bánh sau khi cháy; tự xuống dòng và chọn cỡ chữ theo nội dung. Dùng `\n` nếu muốn chủ động ngắt dòng. |
 | `decorativeMotion` | `true` bật motion thẻ ngày/phong bì/ngôi sao/chú thích; `false` tắt. |
 | `motionDurations` | Thời gian mỗi vòng motion (giây) cho từng chi tiết: `dateTag`, `envelope`, `star`, `annotation`, `arrow`. |
 | `cakeAnnotation` | Chú thích viết tay bên cạnh bánh; dùng `\n` để xuống dòng. |
@@ -42,6 +42,8 @@ Sửa **`src/config.js`**. Các nội dung hiện tại là mẫu để bạn th
 
 Nội dung được đặt bằng `textContent`, nên dấu ngoặc hoặc thẻ HTML trong lời chúc chỉ được hiển thị như văn bản. Không cần viết HTML.
 
+Chữ trên mặt bánh tự chia dòng theo từ, cân đối chiều dài từng dòng và chọn cỡ chữ để vừa vùng trống. Ví dụ `Happy Birthday, Phương Anh!` có thể tự chia lời chúc/tên thành hai dòng lớn hơn. Không còn giới hạn cắt nội dung sau 3 dòng; `\n` chủ động vẫn được giữ. Đoạn quá dài sẽ cần chữ nhỏ hơn để vừa mặt bánh.
+
 Để chỉnh tốc độ motion, sửa `motionDurations` trong `src/config.js`. **Tăng số để chuyển động chậm hơn; giảm số để nhanh hơn.** Các số đều là giây cho một vòng, nhận cả số thập phân lớn hơn 0. Giá trị thiếu/không hợp lệ dùng tốc độ mặc định của chi tiết đó. `envelope` điều chỉnh phong bì nhỏ đung đưa, thời gian mở thư giữ nguyên.
 
 Một vòng gồm đi rồi quay lại; thay thời gian không thay biên độ nghiêng/nổi. Ví dụ thẻ ngày 15 giây sẽ chậm hơn 2,5 lần so với 6 giây. Lưu file bằng Ctrl+S và xem đúng địa chỉ Local của `npm run dev`; nếu tab còn giữ bản cũ, nhấn Ctrl+F5. Phong bì dừng khi đang rê chuột/focus nên hãy đưa chuột ra ngoài để quan sát tốc độ đung đưa.
@@ -52,7 +54,9 @@ Trang người nhận không có giao diện chỉnh sửa. Đây là website t�
 
 Trong `src/config.js`, sửa `fire.duration` (giây). Mọi số dương đều được áp dụng đúng, ví dụ `2` là 2 giây, `0.5` là nửa giây, `20` là 20 giây; không có giới hạn tối thiểu/tối đa ngầm. Giá trị không hợp lệ hoặc không dương dùng thời gian dự phòng 10 giây. Hiệu ứng có ngọn lửa khởi đầu cao, dải lửa lan dần trên lớp lịch và phần lửa tắt ở cuối. Phong bì chỉ xuất hiện sau khi toàn bộ hiệu ứng hoàn tất.
 
-Lửa được dựng bằng một thể tích 3D có trường mật độ biến đổi theo thời gian, lõi trắng vàng và viền cam, dựa trên video tham chiếu. Bấm vào ngày hoặc mặt bánh để thắp lửa; hoặc focus bánh rồi nhấn Enter/Space. Lửa phực lên và lan ngay từ khung hình đầu, cột lửa khởi đầu giảm trong tối đa 0,28 giây. Thời gian cháy tổng vẫn lấy từ `fire.duration`. Các nút thắp/bỏ qua hiệu ứng đã được loại bỏ theo yêu cầu.
+Lửa được dựng bằng thể tích 3D, lõi vàng sáng và viền cam mềm. Chuyển động khí nóng đi lên và tàn lửa nhỏ dần/mờ dần áp dụng nguyên lý trong video hướng dẫn hạt lửa. Lửa và giấy dùng chung đường mép cháy, bắt đầu từ đúng điểm chạm. Shader dùng 128 mẫu theo tia nhìn với độ lệch cố định để giảm sọc và nhiễu nhấp nháy, bỏ qua vùng rỗng trước khi tính nhiễu 3D. Tàn lửa dùng tối đa 64 hạt tái sử dụng, được xóa khi chơi lại.
+
+Bấm vào ngày hoặc mặt bánh để thắp lửa; hoặc focus bánh rồi nhấn Enter/Space. Lửa phực lên và lan ngay từ khung hình đầu, cột lửa khởi đầu giảm trong tối đa 0,28 giây. Thời gian cháy tổng vẫn lấy từ `fire.duration`. Các nút thắp/bỏ qua hiệu ứng đã được loại bỏ theo yêu cầu.
 
 ## Đặt nhạc nền MP3
 
@@ -111,6 +115,11 @@ npm test
 npm run build
 # Mở npm run dev ở một terminal khác rồi chạy:
 npm run test:browser
+# Kiểm tra riêng shader lửa WebGL, chuyển động, xoay, chơi lại và ảnh desktop/mobile:
+npm run test:fire
+# Kiểm tra bản build dưới /birthday-wish/ (preview cổng 3001 với --base=/birthday-wish/):
+npm run test:production
+# Có thể đặt BIRTHDAY_TEST_URL thành địa chỉ GitHub Pages để kiểm tra sau deploy.
 # Kiểm tra riêng tự phát, bị chặn, tương tác đầu tiên và tắt thủ công:
 npm run test:autoplay
 ```

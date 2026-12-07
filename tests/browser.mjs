@@ -75,6 +75,33 @@ try {
     assert.equal(await page.locator('#envelope').isVisible(), false);
     assert.equal(await page.locator('#letter').isVisible(), false);
   });
+  await check('cake messages wrap and fit using actual canvas font measurements', async () => {
+    const samples = [config.cakeMessage, 'Happy Birthday, Phương Anh!',
+      'Chúc mừng sinh nhật Phương Anh, chúc bạn luôn vui vẻ, hạnh phúc và gặp nhiều may mắn!',
+      'Một\nHai\nBa\nBốn'];
+    const results = await page.evaluate(async messages => {
+      const { layoutCakeText } = await import('/src/cake-text.js');
+      const context = document.createElement('canvas').getContext('2d');
+      context.textAlign = 'center';
+      const measure = (text, size) => {
+        context.font = `italic ${size}px Georgia`;
+        const metrics = context.measureText(text);
+        return Math.max(metrics.width, 2 * metrics.actualBoundingBoxLeft, 2 * metrics.actualBoundingBoxRight);
+      };
+      return messages.map(text => {
+        const layout = layoutCakeText(text, measure);
+        return { ...layout, widths: layout.lines.map(line => measure(line, layout.fontSize)) };
+      });
+    }, samples);
+    for (let i = 0; i < results.length; i++) {
+      assert.ok(results[i].widths.every(width => width <= 720));
+      assert.ok(results[i].lines.length * results[i].lineHeight <= 360);
+      assert.equal(results[i].lines.join(' ').replace(/\s+/g, ' '), samples[i].replace(/\s+/g, ' '));
+    }
+    assert.equal(results[1].lines.length, 2);
+    assert.ok(results[1].fontSize >= 90);
+    assert.equal(results[3].lines.length, 4);
+  });
   await check('requested decorative motion visibly moves in both system motion modes', async () => {
     for (const preference of ['no-preference', 'reduce']) {
       await page.emulateMedia({ reducedMotion: preference });
@@ -306,7 +333,8 @@ try {
     await phone.screenshot({ path: 'test-results/mobile-letter.png' });
     assert.equal(await phone.locator('#letter').evaluate(node => getComputedStyle(node).scrollbarWidth), 'none');
     await phone.locator('#letter').evaluate(node => { node.scrollTop = node.scrollHeight; });
-    assert.equal(await phone.locator('#sender').isVisible(), true);
+    const lastContent = config.sender ? '#sender' : config.closing ? '#letter-closing' : '.letter-bottom';
+    assert.equal(await phone.locator(lastContent).isVisible(), true);
   });
   await mobile.close();
 
