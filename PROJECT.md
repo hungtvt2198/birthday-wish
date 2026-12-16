@@ -104,6 +104,8 @@ Các ghi chép thiết kế và kiểm tra nằm ở `../docs/superpowers/` tron
 
 ## Quy trình làm việc đã thống nhất
 
+Lần cập nhật lời chúc mới nhất ngày 16/12/2026 đã được xuất bản từ source `35c6086`, commit `gh-pages` `8ecd69d`, workflow `49729925279` thành công. Build được đối chiếu khớp toàn bộ config người dùng; kiểm tra trực tiếp online bằng `test:production` đạt ở desktop và điện thoại giả lập, đủ bốn nội dung/chữ ký mới nhất, vuốt ngang, bánh/lửa/nhạc/chơi lại, không có lỗi JavaScript/shader/tài nguyên.
+
 Đã xuất bản bản 16/12/2026 từ source `c39b53f` qua commit `gh-pages` `b79f5d2`. Workflow `49724522912` thành công; `test:production` kiểm tra trực tiếp link online đạt trên desktop và điện thoại giả lập: đúng mã tài nguyên bản mới, đủ bốn thiệp rời, đúng lời chúc/chữ ký, vuốt ngang cảm ứng và truy cập thiệp cuối, bánh/lửa/nhạc/chơi lại hoạt động, không có lỗi JavaScript/shader/tài nguyên.
 
 Theo yêu cầu triển khai GitHub: repository `hungtvt2198/birthday-wish` dùng `main` cho source và `gh-pages` cho nội dung build. Giữ định danh Sites cũ để tham chiếu; lần triển khai này dùng GitHub Pages.

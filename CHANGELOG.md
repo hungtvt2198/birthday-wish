@@ -4,6 +4,13 @@ Ghi lại thay đổi của website theo từng đợt, mới nhất ở trên; 
 
 **Quy ước:** phần “Chưa phát hành” là source local mới; bản online chỉ được cập nhật khi người dùng yêu cầu rõ ràng. Khi sửa tiếp, thêm mục mới vào phần này hoặc bổ sung đúng đợt liên quan.
 
+## Đã xuất bản — Cập nhật lời chúc (16/12/2026)
+
+- Triển khai lại lời chúc thiệp gốc của Hưng Trần theo nội dung mới nhất người dùng chỉnh trong `src/config.js`; bản build được đối chiếu khớp toàn bộ config trước khi xuất bản.
+- Website: https://hungtvt2198.github.io/birthday-wish/
+- Source: `35c6086a4ee64939bba2976ec9b2b01e09b89b7e`; commit `gh-pages`: `8ecd69d1d6fc7b7c36a48868cfa5c3a1cdca600b`. Đã đối chiếu đủ 17 tệp với `dist/`.
+- [Pages build and deployment](https://github.com/hungtvt2198/birthday-wish/actions/runs/49729925279) thành công. Kiểm tra trực tiếp online trên desktop/điện thoại giả lập đạt: đúng mã bản build, lời chúc/chữ ký khớp config mới, cả bốn thiệp rời, vuốt ngang, bánh/lửa/nhạc/chơi lại hoạt động; không có lỗi JavaScript/shader hoặc tài nguyên tải lỗi.
+
 ## Đã xuất bản — GitHub Pages (16/12/2026)
 
 - Website: https://hungtvt2198.github.io/birthday-wish/
