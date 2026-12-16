@@ -10,7 +10,7 @@ Trình tự chính:
 
 **Xem/xoay bánh → chọn điểm hoặc ngày trên lịch → lửa cháy từ điểm chạm → lộ thông điệp → phóng lớn phong bì → bấm dấu đỏ → giấy trượt ra → chữ hiện từ trái sang phải.**
 
-Bản local ngày 16/12 bổ sung ba thiệp từ **Mie**, **Maria Hoàn Trâm**, **Uyên Chun**, bên cạnh thiệp gốc. Sau bánh, người nhận mở **một phong bì chung**; cả bốn thiệp rời bay ra cùng lúc, mỗi tấm có viền/bóng/nền giấy riêng, không có khung vuông bao quanh. Màn hình rộng đặt bốn thiệp cạnh nhau; màn hình nhỏ dùng vuốt ngang và CSS scroll snap. Chữ chạy song song, mỗi thiệp dài cuộn dọc riêng; mở lại đặt hàng thiệp và nội dung về đầu. `src/config.js.additionalLetters` lưu thiệp bổ sung; các trường cũ vẫn điều khiển thiệp gốc. Hủy/đóng/chơi lại dừng hiệu ứng của cả bốn và trả focus về phong bì.
+Bản cập nhật ngày 16/12 bổ sung ba thiệp từ **Mie**, **Maria Hoàn Trâm**, **Uyên Chun**, bên cạnh thiệp gốc. Sau bánh, người nhận mở **một phong bì chung**; cả bốn thiệp rời bay ra cùng lúc, mỗi tấm có viền/bóng/nền giấy riêng, không có khung vuông bao quanh. Màn hình rộng đặt bốn thiệp cạnh nhau; màn hình nhỏ dùng vuốt ngang và CSS scroll snap. Chữ chạy song song, mỗi thiệp dài cuộn dọc riêng; mở lại đặt hàng thiệp và nội dung về đầu. `src/config.js.additionalLetters` lưu thiệp bổ sung; các trường cũ vẫn điều khiển thiệp gốc. Hủy/đóng/chơi lại dừng hiệu ứng của cả bốn và trả focus về phong bì.
 
 Kiểm tra đợt 16/12 đạt: 21 logic (`npm test`), 34 tương tác (`npm run test:browser`) và `npm run test:letters`. Kiểm tra riêng đối chiếu bốn nội dung/chữ ký, chữ chạy song song, nền ngoài trong suốt không viền/bóng chung, bốn thiệp nằm một hàng, thao tác vuốt cảm ứng qua CDP, cuộn dọc riêng, mở lại, hủy/chơi lại và focus. Thiệp trên màn hình nhỏ giữ thẳng để tránh Chrome giữ cử chỉ ở vùng cuộn dọc khi giấy bị xoay. Đợt này được build/xuất bản theo yêu cầu triển khai ngày 16/12; production local đã kiểm tra đúng mã tài nguyên, đủ bốn thiệp và vuốt ngang trên điện thoại giả lập, không có lỗi JavaScript/shader/tài nguyên.
 
@@ -103,6 +103,8 @@ Các ghi chép thiết kế và kiểm tra nằm ở `../docs/superpowers/` tron
 - Nếu không khởi tạo được WebGL, bấm bánh minh họa để vẫn mở được quà và đọc lời chúc.
 
 ## Quy trình làm việc đã thống nhất
+
+Đã xuất bản bản 16/12/2026 từ source `c39b53f` qua commit `gh-pages` `b79f5d2`. Workflow `49724522912` thành công; `test:production` kiểm tra trực tiếp link online đạt trên desktop và điện thoại giả lập: đúng mã tài nguyên bản mới, đủ bốn thiệp rời, đúng lời chúc/chữ ký, vuốt ngang cảm ứng và truy cập thiệp cuối, bánh/lửa/nhạc/chơi lại hoạt động, không có lỗi JavaScript/shader/tài nguyên.
 
 Theo yêu cầu triển khai GitHub: repository `hungtvt2198/birthday-wish` dùng `main` cho source và `gh-pages` cho nội dung build. Giữ định danh Sites cũ để tham chiếu; lần triển khai này dùng GitHub Pages.
 
