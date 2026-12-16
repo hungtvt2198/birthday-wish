@@ -27,8 +27,7 @@ export const config = {
   fallbackHint: "Chạm vào bánh để khám phá bí mật.",
   letterTitle: "Hôm nay là ngày dành riêng cho bạn",
   wishes: [
-    "Chúc bạn tuổi mới có thật nhiều niềm vui, nhiều trải nghiệm đáng nhớ và ít đi những chuyện phải suy nghĩ. Mong mỗi ngày trôi qua đều có ít nhất một điều khiến bạn mỉm cười.",
-    "Hy vọng những dự định của bạn sẽ từng bước trở thành hiện thực. Dù đôi lúc mọi chuyện không như mong muốn, hãy cứ tự tin, kiên trì và sống hết mình với những điều bạn yêu thích nhé.",
+    "Hy vọng những dự định của em sẽ từng bước trở thành hiện thực. Dù đôi lúc mọi chuyện không như mong muốn, hãy cứ tự tin, kiên trì và sống hết mình với những điều mình yêu thích nhé.",
     "Happy birthday 🎂"
   ],
   closing: "Gửi bạn tất cả những điều tốt lành.",
