@@ -4,6 +4,23 @@ Ghi lại thay đổi của website theo từng đợt, mới nhất ở trên; 
 
 **Quy ước:** phần “Chưa phát hành” là source local mới; bản online chỉ được cập nhật khi người dùng yêu cầu rõ ràng. Khi sửa tiếp, thêm mục mới vào phần này hoặc bổ sung đúng đợt liên quan.
 
+## Bản cập nhật — 16/12/2026
+
+- Đóng gói và triển khai lên GitHub Pages theo yêu cầu “deploy thay đổi mới”, gồm bốn thiệp rời và nội dung hiện tại trong config.
+- Trước khi xuất bản: 21 logic đạt, build production thành công; kiểm tra đúng bản build dưới `/birthday-wish/` ở desktop và điện thoại giả lập, đủ bốn nội dung/chữ ký, vuốt ngang cảm ứng tới thiệp cuối, bánh/lửa/nhạc/chơi lại hoạt động, không có lỗi JavaScript/shader hoặc tài nguyên tải lỗi.
+
+### 16/12/2026 — Bốn thiệp rời cùng xuất hiện từ một phong bì
+
+- Giữ thiệp gốc và thêm ba thiệp với nguyên văn lời chúc/chữ ký từ Mie, Maria Hoàn Trâm, Uyên Chun theo yêu cầu.
+- Thêm `additionalLetters` trong `src/config.js` để sửa người gửi và các đoạn nội dung; hỗ trợ tiêu đề/lời kết riêng. Thiệp mới không dùng lẫn nội dung hay lời kết của thiệp gốc.
+- Sau bánh, mở một phong bì chung với hiệu ứng phóng lớn, bấm dấu đỏ và trượt giấy. Bốn thiệp rời bay ra đồng thời, mỗi tấm có nền giấy, viền, bóng đổ và độ nghiêng nhẹ riêng. Bỏ khung vuông chung và bố cục 2×2.
+- Hiện chữ từ trái sang phải song song theo từng thiệp. “Hiện toàn bộ” áp dụng cho cả bốn; hủy/đóng/chơi lại dừng toàn bộ hiệu ứng cũ và trả focus về phong bì chung.
+- Desktop rộng hiển thị bốn thiệp cạnh nhau theo một hàng; màn hình nhỏ cho vuốt ngang với CSS scroll snap và giữ cỡ chữ dễ đọc. Thiệp dài cuộn dọc riêng; mở lại về đầu hàng và đầu từng nội dung. Có thể focus thiệp bằng bàn phím.
+- Hủy cả chuyển động bay ra của từng tấm khi đóng/chơi lại, không để hiệu ứng cũ chạy tiếp. Giữ chỉnh sửa tên người gửi thiệp gốc “Hưng Trần” và nguyên văn ba thiệp bổ sung.
+- Cập nhật `npm run test:letters` để kiểm tra một lần mở cho đủ bốn nội dung/chữ ký, chữ chạy song song, không còn khung chung, các thiệp rời nằm một hàng, vuốt ngang, cuộn dọc riêng, mở lại, focus và hủy/chơi lại.
+- Kiểm tra đạt: 21 logic, 34 tương tác trình duyệt và bộ thiệp rời trên desktop/điện thoại giả lập, không có lỗi JavaScript chưa xử lý. Kiểm tra vuốt cảm ứng thực qua Chrome CDP phát hiện giấy bị xoay làm kẹt vuốt ngang; đã giữ giấy thẳng trên màn hình nhỏ và xác nhận vuốt hoạt động. Rà soát độc lập không có lỗi đáng kể.
+- Cập nhật README/PROJECT và bộ kiểm tra production cho cả bốn thiệp; build/xuất bản theo yêu cầu ngày 16/12/2026.
+
 ## Đã xuất bản — GitHub Pages (07/12/2026)
 
 - Website: https://hungtvt2198.github.io/birthday-wish/

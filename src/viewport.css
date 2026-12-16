@@ -37,9 +37,9 @@ h1 { font-size: clamp(2rem, min(4.1vw, 7svh), 4.2rem); margin-bottom: 20px; }
 /* Explicitly requested motion uses its own opt-out. Targeted overrides keep it visible
    under the global reduced-motion reset, without changing other animations. */
 .gift-page[data-decorative-motion="true"] .date-tag { transform-origin: 50% -12px; animation: tag-sway var(--motion-dateTag-duration, 6s) ease-in-out infinite !important; }
-.gift-page[data-decorative-motion="true"] #envelope { animation: envelope-drift var(--motion-envelope-duration, 6s) ease-in-out infinite !important; }
-.gift-page[data-decorative-motion="true"] #envelope:is(:hover, :focus-visible),
-.gift-page[data-decorative-motion="true"].letter-open #envelope { animation-play-state: paused !important; }
+.gift-page[data-decorative-motion="true"] .envelope-dock .envelope { animation: envelope-drift var(--motion-envelope-duration, 6s) ease-in-out infinite !important; }
+.gift-page[data-decorative-motion="true"] .envelope-dock .envelope:is(:hover, :focus-visible),
+.gift-page[data-decorative-motion="true"].letter-open .envelope-dock .envelope { animation-play-state: paused !important; }
 .gift-page[data-decorative-motion="true"] .doodle-spark { animation: star-breathe var(--motion-star-duration, 5.5s) ease-in-out infinite !important; }
 .gift-page[data-decorative-motion="true"] .cake-annotation { animation: note-drift var(--motion-annotation-duration, 7s) ease-in-out infinite !important; }
 .gift-page[data-decorative-motion="true"] .cake-annotation svg { transform-origin: 15% 80%; animation: arrow-sway var(--motion-arrow-duration, 6s) ease-in-out infinite !important; }
@@ -102,4 +102,44 @@ h1 { font-size: clamp(2rem, min(4.1vw, 7svh), 4.2rem); margin-bottom: 20px; }
   .envelope-dock { justify-content: start; gap: 8px; }
   #envelope { width: 80px; height: 52px; }
   .envelope-caption { font-size: .7rem; }
+}
+
+/* Separate sheets share an opening, without a surrounding panel or a 2x2 grid. */
+#letter.letter-dialog {
+  width: 100vw; max-width: none; height: 100svh; max-height: 100svh; margin: 0; padding: 18px 0 0;
+  border: 0; border-radius: 0; box-shadow: none; background: transparent; display: none; overflow: hidden;
+}
+#letter.letter-dialog[open] { display: flex; flex-direction: column; }
+.letters-toolbar { display: flex; align-items: center; align-self: center; gap: 12px; min-height: 56px; max-width: calc(100% - 32px); padding: 6px 12px 6px 20px; flex: none; background: #fffaf2ed; border: 1px solid #ead8c8; border-radius: 40px; box-shadow: 0 4px 20px #4b302d14; }
+.letters-toolbar p { flex: 1; margin: 0; color: #85545a; font-family: "Playfair Display", Georgia, serif; font-size: 1rem; }
+.letters-toolbar .close-button, .letters-toolbar .show-letter-text { position: static; flex: none; }
+.letters-toolbar .close-button { order: 2; }
+.letters-swipe-hint { display: none; margin: 8px 0 0; text-align: center; font-size: .7rem; color: #6d5850; }
+.letters-spread { flex: 1; min-height: 0; width: 100%; max-width: 1640px; margin-inline: auto; display: flex; align-items: center; gap: 24px; padding: 18px 24px 24px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-inline: 24px; scrollbar-width: thin; }
+.letters-spread .letter-paper { flex: 0 0 calc((100% - 72px) / 4); min-width: 0; min-height: 0; height: min(76svh, 780px); max-height: 100%; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scroll-snap-align: center; padding: 26px 24px; background-color: #fffaf2; border: 1px solid #ead8c8; border-radius: 5px; box-shadow: 0 14px 30px #4b302d26; }
+.letters-spread .letter-paper:nth-child(odd) { rotate: -1deg; }
+.letters-spread .letter-paper:nth-child(even) { rotate: 1deg; }
+.letters-spread .letter-paper:focus-visible { outline: 2px solid #ad4655; outline-offset: 3px; }
+.letters-spread .letter-ornament { margin-bottom: 16px; }
+.letters-spread .letter-ornament svg { width: 24px; height: 24px; }
+.letters-spread .letter-paper h2 { font-size: 1.5rem; margin: 10px 0 20px; }
+.letters-spread .letter-closing { margin-top: 24px; }
+.letters-spread .letter-signature { margin-bottom: 22px; }
+@media (max-width: 1000px) {
+  .letters-spread .letter-paper { flex-basis: min(82vw, 440px); }
+  /* A rotated inner scroller can capture horizontal touch gestures in Chrome. */
+  #letter .letter-paper { rotate: 0deg; }
+  .letters-swipe-hint { display: block; }
+}
+@media (max-width: 600px) {
+  .letters-toolbar { min-height: 50px; padding: 4px 6px 4px 14px; gap: 2px; }
+  .letters-toolbar p { font-size: .8rem; line-height: 1.4; }
+  .letters-toolbar .show-letter-text { padding: 6px; font-size: .65rem; }
+  .letters-spread .letter-paper { padding: 24px 22px; }
+  .letters-spread .letter-paper h2 { font-size: 1.5rem; }
+}
+@media (max-height: 500px) {
+  .letters-spread .letter-paper { padding: 18px 24px; }
+  .letters-spread .letter-ornament { display: none; }
+  .letters-spread .letter-paper h2 { font-size: 1.2rem; margin: 6px 0 14px; }
 }

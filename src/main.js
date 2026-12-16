@@ -44,7 +44,7 @@ document.querySelector("#app").innerHTML = `
               <span class="envelope-flap" aria-hidden="true"></span>
               <span class="wax-seal" aria-hidden="true">${icon("heart")}</span>
             </button>
-            <p class="envelope-caption">Và còn một lời nhắn… <span>Chạm để mở thiệp</span></p>
+            <p class="envelope-caption">Những lời nhắn dành cho bạn <span>Chạm để mở các thiệp cùng lúc</span></p>
           </div>
         </div>
         <div class="handwritten small-note" aria-hidden="true">thêm một tuổi, thêm yêu đời</div>
@@ -79,9 +79,14 @@ document.querySelector("#app").innerHTML = `
       </div>
       <p class="preview-instruction" id="preview-instruction">Chạm vào dấu tròn đỏ để mở thư</p>
     </dialog>
-    <dialog class="letter-dialog" id="letter" aria-labelledby="letter-title">
-      <button class="close-button" id="close-letter" aria-label="Đóng lời chúc">${icon("close")}</button>
-      <button class="show-letter-text" id="show-letter-text">Hiện toàn bộ</button>
+    <dialog class="letter-dialog" id="letter" aria-labelledby="letters-heading">
+      <div class="letters-toolbar">
+        <p id="letters-heading">Những lời chúc dành cho bạn</p>
+        <button class="close-button" id="close-letter" aria-label="Đóng lời chúc">${icon("close")}</button>
+        <button class="show-letter-text" id="show-letter-text">Hiện toàn bộ</button>
+      </div>
+      <p class="letters-swipe-hint">Vuốt ngang để đọc đủ 4 thiệp</p>
+      <div class="letters-spread" aria-label="Các thiệp chúc mừng">
       <article class="letter-paper">
         <div class="letter-ornament" aria-hidden="true">${icon("heart")}</div>
         <p class="letter-to">Gửi <span id="letter-recipient"></span>,</p>
@@ -91,6 +96,7 @@ document.querySelector("#app").innerHTML = `
         <p class="letter-signature" id="sender"></p>
         <div class="letter-bottom" aria-hidden="true">✧ &nbsp; happy birthday &nbsp; ✧</div>
       </article>
+      </div>
     </dialog>
   </div>
 `;
@@ -115,17 +121,30 @@ setText("#headline", config.headline);
 setText("#invitation", config.invitation);
 setText("#recipient", config.recipient);
 setText("#letter-recipient", config.recipient);
-setText("#letter-title", config.letterTitle);
-setText("#letter-closing", config.closing);
-setText("#sender", config.sender);
 setText("#fallback-message", config.cakeMessage);
 setText('#cake-annotation', config.cakeAnnotation);
 setText('#cake-description', config.cakeDescription);
 setText('#cake-hint', config.readyHint);
-config.wishes.forEach((text) => {
-  const p = document.createElement("p");
-  p.textContent = text;
-  $("#wishes").append(p);
+const letters = [
+  { title: config.letterTitle, wishes: config.wishes, closing: config.closing, sender: config.sender },
+  ...(config.additionalLetters ?? []),
+];
+const firstPaper = $('.letter-paper');
+letters.forEach((letter, index) => {
+  const card = index === 0 ? firstPaper : firstPaper.cloneNode(true);
+  card.tabIndex = 0;
+  if (index > 0) for (const element of card.querySelectorAll('[id]')) element.id += `-${index}`;
+  card.setAttribute('aria-labelledby', card.querySelector('h2').id);
+  card.querySelector('h2').textContent = letter.title ?? config.letterTitle;
+  card.querySelector('.letter-closing').textContent = letter.closing ?? '';
+  card.querySelector('.letter-closing').hidden = !letter.closing;
+  card.querySelector('.letter-signature').textContent = letter.sender ?? '';
+  card.querySelector('.wishes').replaceChildren(...letter.wishes.map(text => {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = text;
+    return paragraph;
+  }));
+  if (index > 0) $('.letters-spread').append(card);
 });
 const [year, month, day] = config.birthday.split("-").map(Number);
 setText("#date-day", String(day).padStart(2, "0"));

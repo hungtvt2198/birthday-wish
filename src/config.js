@@ -2,7 +2,7 @@
 // Đây là nội dung mẫu. Thay tên, ngày và lời chúc theo ý bạn.
 export const config = {
   recipient: "Phương Anh",
-  sender: "",
+  sender: "Hưng Trần",
   birthday: "2026-12-16", // YYYY-MM-DD, dùng để vẽ lịch trên mặt bánh.
   intro: "Hôm nay, là một ngày rất đặc biệt.",
   headline: "Một điều ước\ndành riêng cho bạn.",
@@ -23,15 +23,30 @@ export const config = {
   readyHint: "Chạm vào một ngày trên lịch · Kéo để xoay bánh",
   dateHint: "Ngày {day} tháng {month} · Chạm để thắp lửa tại đây",
   burningHint: "Một điều ước đang được thắp lên…",
-  revealedHint: "Bí mật đã được bật mí. Còn một lá thư đang chờ bạn.",
+  revealedHint: "Bí mật đã được bật mí. Còn những lá thư đang chờ bạn.",
   fallbackHint: "Chạm vào bánh để khám phá bí mật.",
   letterTitle: "Hôm nay là ngày dành riêng cho bạn",
   wishes: [
     "Chúc bạn tuổi mới có thật nhiều niềm vui, nhiều trải nghiệm đáng nhớ và ít đi những chuyện phải suy nghĩ. Mong mỗi ngày trôi qua đều có ít nhất một điều khiến bạn mỉm cười.",
     "Hy vọng những dự định của bạn sẽ từng bước trở thành hiện thực. Dù đôi lúc mọi chuyện không như mong muốn, hãy cứ tự tin, kiên trì và sống hết mình với những điều bạn yêu thích nhé.",
-    "Mong rằng tuổi mới sẽ mang đến cho bạn thật nhiều điều tốt đẹp, gặp được những người tử tế và có thêm nhiều kỷ niệm đáng nhớ. Happy birthday 🎂"
+    "Happy birthday 🎂"
   ],
   closing: "Gửi bạn tất cả những điều tốt lành.",
+  // Các thiệp bổ sung sẽ xuất hiện cùng thiệp gốc khi mở phong bì chung.
+  additionalLetters: [
+    {
+      sender: "Mie",
+      wishes: ["Happy Birthday bà hoàng màu hồng! Chúc bà ngày càng xinh iu, ví tiền căng phồng, cuộc sống màu hồng, công việc thong dong, sớm có người thương để mùa đông không còn lạnh lẽo. 🎂"],
+    },
+    {
+      sender: "Maria Hoàn Trâm",
+      wishes: ["Chúc tuổi mới của em có những ngày thật vui, những người bạn thật tốt và đủ tự tin để thử những điều mình thích. Mong em sớm có người yêu thương Happy Birthday! ✨"],
+    },
+    {
+      sender: "Uyên Chun",
+      wishes: ["Năm sau lấy chồng."],
+    },
+  ],
   fire: {
     duration: 1.5, // Thời gian cháy (giây), nhận mọi số dương. Tăng để cháy chậm hơn.
   },

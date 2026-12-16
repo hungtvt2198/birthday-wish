@@ -275,7 +275,12 @@ try {
     const counts = await page.locator('#letter').evaluate(node => {
       const chars = [...node.querySelectorAll('.letter-char')];
       const visible = chars.filter(char => char.classList.contains('is-visible')).length;
-      return { total: chars.length, visible, prefix: chars.every((char, i) => char.classList.contains('is-visible') === (i < visible)) };
+      const prefix = [...node.querySelectorAll('.letter-paper')].every(card => {
+        const group = [...card.querySelectorAll('.letter-char')];
+        const count = group.filter(char => char.classList.contains('is-visible')).length;
+        return group.every((char, i) => char.classList.contains('is-visible') === (i < count));
+      });
+      return { total: chars.length, visible, prefix };
     });
     assert.ok(counts.visible > 0 && counts.visible < counts.total && counts.prefix);
     await page.screenshot({ path: 'test-results/letter-typing.png' });
@@ -332,8 +337,8 @@ try {
     await phone.click('#show-letter-text');
     await phone.screenshot({ path: 'test-results/mobile-letter.png' });
     assert.equal(await phone.locator('#letter').evaluate(node => getComputedStyle(node).scrollbarWidth), 'none');
-    await phone.locator('#letter').evaluate(node => { node.scrollTop = node.scrollHeight; });
-    const lastContent = config.sender ? '#sender' : config.closing ? '#letter-closing' : '.letter-bottom';
+    await phone.locator('#letter .letter-paper').first().evaluate(node => { node.scrollTop = node.scrollHeight; });
+    const lastContent = config.sender ? '#sender' : config.closing ? '#letter-closing' : '#letter .letter-paper:first-child .letter-bottom';
     assert.equal(await phone.locator(lastContent).isVisible(), true);
   });
   await mobile.close();

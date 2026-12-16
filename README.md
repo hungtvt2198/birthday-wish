@@ -39,8 +39,11 @@ Sửa **`src/config.js`**. Các nội dung hiện tại là mẫu để bạn th
 | `letterTitle` | Tiêu đề trong thiệp                                                        |
 | `wishes`      | Danh sách các đoạn lời chúc, mỗi đoạn là một chuỗi                         |
 | `closing`     | Lời kết phía trên chữ ký                                                   |
+| `additionalLetters` | Các thiệp bổ sung, mỗi thiệp có `sender` và `wishes` (mảng các đoạn lời chúc). Có thể thêm `title`, `closing` riêng. |
 
 Nội dung được đặt bằng `textContent`, nên dấu ngoặc hoặc thẻ HTML trong lời chúc chỉ được hiển thị như văn bản. Không cần viết HTML.
+
+Sau khi bánh cháy xong, bấm một phong bì chung rồi dấu đỏ để mở **đồng thời 4 thiệp rời**: thiệp gốc và ba thiệp từ Mie, Maria Hoàn Trâm, Uyên Chun. Mỗi thiệp có nền giấy, viền, bóng và chuyển động bay ra riêng; không có khung vuông chung. Màn hình rộng đặt cả bốn cạnh nhau theo một hàng; điện thoại giữ thiệp đủ lớn để đọc và vuốt ngang xem các thiệp còn lại. Chữ hiện từ trái sang phải song song trên từng thiệp; “Hiện toàn bộ” áp dụng cho cả bốn. Thiệp dài cuộn dọc riêng; mở lại về thiệp đầu và đầu mỗi nội dung. Thiệp gốc dùng `letterTitle`, `wishes`, `closing`, `sender`; ba thiệp mới ở `additionalLetters`, hỗ trợ `title` và `closing` riêng.
 
 Chữ trên mặt bánh tự chia dòng theo từ, cân đối chiều dài từng dòng và chọn cỡ chữ để vừa vùng trống. Ví dụ `Happy Birthday, Phương Anh!` có thể tự chia lời chúc/tên thành hai dòng lớn hơn. Không còn giới hạn cắt nội dung sau 3 dòng; `\n` chủ động vẫn được giữ. Đoạn quá dài sẽ cần chữ nhỏ hơn để vừa mặt bánh.
 
@@ -117,6 +120,8 @@ npm test
 npm run build
 # Mở npm run dev ở một terminal khác rồi chạy:
 npm run test:browser
+# Kiểm tra mở đồng thời 4 thiệp, chữ chạy song song, cuộn riêng và mở lại:
+npm run test:letters
 # Kiểm tra riêng shader lửa WebGL, chuyển động, xoay, chơi lại và ảnh desktop/mobile:
 npm run test:fire
 # Kiểm tra bản build dưới /birthday-wish/ (preview cổng 3001 với --base=/birthday-wish/):

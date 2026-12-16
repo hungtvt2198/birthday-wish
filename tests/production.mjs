@@ -45,8 +45,37 @@ try {
     assert.equal(await page.locator('#letter-title').textContent(), config.letterTitle);
     assert.equal(await page.locator('#sender').textContent(), config.sender);
     assert.equal(await page.locator('#wishes').textContent(), config.wishes.join(''));
+    const letters = [{ sender: config.sender, wishes: config.wishes }, ...(config.additionalLetters ?? [])];
+    assert.equal(await page.locator('#letter .letter-paper').count(), letters.length);
+    for (let i = 0; i < letters.length; i++) {
+      const card = page.locator('#letter .letter-paper').nth(i);
+      assert.equal(await card.locator('.letter-signature').textContent(), letters[i].sender ?? '');
+      assert.equal(await card.locator('.wishes').textContent(), letters[i].wishes.join(''));
+    }
+    assert.deepEqual(await page.locator('#letter').evaluate(node => {
+      const style = getComputedStyle(node);
+      return { background: style.backgroundColor, border: style.borderWidth, shadow: style.boxShadow };
+    }), { background: 'rgba(0, 0, 0, 0)', border: '0px', shadow: 'none' });
     assert.equal(await page.locator('#letter .letter-char:not(.is-visible)').count(), 0);
+    await page.waitForFunction(() => [...document.querySelectorAll('#letter .letter-paper')].every(card => card.getAnimations().every(animation => animation.playState === 'finished')));
     await page.screenshot({ path: `test-results/production-${name}-letter.png` });
+    if (name === 'mobile') {
+      const touch = await context.newCDPSession(page);
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 320, y: 400 }] });
+      for (let x = 300; x >= 50; x -= 25) {
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: 400 }] });
+        await page.waitForTimeout(16);
+      }
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForFunction(() => document.querySelector('.letters-spread').scrollLeft > 100);
+      await touch.detach();
+      await page.locator('#letter .letter-paper').last().focus();
+      await page.waitForFunction(() => {
+        const box = document.querySelector('#letter .letter-paper:last-child').getBoundingClientRect();
+        return box.left >= -1 && box.right <= innerWidth + 1;
+      });
+      await page.screenshot({ path: 'test-results/production-mobile-last-letter.png' });
+    }
     if (config.music.enabled) {
       await page.waitForFunction(() => document.querySelector('#music').getAttribute('aria-pressed') === 'true');
       assert.equal(await page.locator('#audio-notice').isVisible(), false);
@@ -65,7 +94,7 @@ try {
       }
     }
     await context.close();
-    console.log(`PASS production ${name}: exact build, 3D fire, letter, replay, content, music and project asset paths`);
+    console.log(`PASS production ${name}: exact build, 3D fire, four separate letters, content, replay, music and project paths${name === 'mobile' ? ', touch swipe and last card access' : ''}`);
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(failedResources, []);

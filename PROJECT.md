@@ -1,6 +1,6 @@
 # Birthday Wish — Tổng quan dự án
 
-Cập nhật ngày 07/12/2026.
+Cập nhật ngày 16/12/2026.
 
 ## Mục đích
 
@@ -9,6 +9,10 @@ Website chúc mừng sinh nhật với bánh kem 3D, lịch trên mặt bánh, h
 Trình tự chính:
 
 **Xem/xoay bánh → chọn điểm hoặc ngày trên lịch → lửa cháy từ điểm chạm → lộ thông điệp → phóng lớn phong bì → bấm dấu đỏ → giấy trượt ra → chữ hiện từ trái sang phải.**
+
+Bản local ngày 16/12 bổ sung ba thiệp từ **Mie**, **Maria Hoàn Trâm**, **Uyên Chun**, bên cạnh thiệp gốc. Sau bánh, người nhận mở **một phong bì chung**; cả bốn thiệp rời bay ra cùng lúc, mỗi tấm có viền/bóng/nền giấy riêng, không có khung vuông bao quanh. Màn hình rộng đặt bốn thiệp cạnh nhau; màn hình nhỏ dùng vuốt ngang và CSS scroll snap. Chữ chạy song song, mỗi thiệp dài cuộn dọc riêng; mở lại đặt hàng thiệp và nội dung về đầu. `src/config.js.additionalLetters` lưu thiệp bổ sung; các trường cũ vẫn điều khiển thiệp gốc. Hủy/đóng/chơi lại dừng hiệu ứng của cả bốn và trả focus về phong bì.
+
+Kiểm tra đợt 16/12 đạt: 21 logic (`npm test`), 34 tương tác (`npm run test:browser`) và `npm run test:letters`. Kiểm tra riêng đối chiếu bốn nội dung/chữ ký, chữ chạy song song, nền ngoài trong suốt không viền/bóng chung, bốn thiệp nằm một hàng, thao tác vuốt cảm ứng qua CDP, cuộn dọc riêng, mở lại, hủy/chơi lại và focus. Thiệp trên màn hình nhỏ giữ thẳng để tránh Chrome giữ cử chỉ ở vùng cuộn dọc khi giấy bị xoay. Đợt này được build/xuất bản theo yêu cầu triển khai ngày 16/12; production local đã kiểm tra đúng mã tài nguyên, đủ bốn thiệp và vuốt ngang trên điện thoại giả lập, không có lỗi JavaScript/shader/tài nguyên.
 
 ## Công nghệ đang sử dụng
 
@@ -81,7 +85,7 @@ Các ghi chép thiết kế và kiểm tra nằm ở `../docs/superpowers/` tron
 ## Cấu hình và hành vi hiện tại
 
 - Nội dung được sửa trong `src/config.js`; giao diện người nhận không có công cụ chỉnh sửa.
-- `cakeMessage` tự chia dòng và chọn cỡ chữ theo cả chiều rộng/chiều cao mặt bánh. Giữ xuống dòng bằng `\n`, không cắt ở dòng thứ ba; bố trí trái tim ngoài vùng chữ. Thay đổi này đang ở local từ 07/12/2026, chưa cập nhật bản GitHub Pages.
+- `cakeMessage` tự chia dòng và chọn cỡ chữ theo cả chiều rộng/chiều cao mặt bánh. Giữ xuống dòng bằng `\n`, không cắt ở dòng thứ ba; bố trí trái tim ngoài vùng chữ. Đã xuất bản trong đợt GitHub Pages ngày 07/12/2026.
 - `fire.duration` tính bằng giây và nhận mọi số dương, gồm số thập phân. Giá trị không hợp lệ dùng thời gian dự phòng 10 giây. Hiện người dùng đặt **1,5 giây**; lửa lan ngay từ frame đầu, không giữ cột lửa đứng yên trước khi lan.
 - Chạm mặt bánh dùng đúng UV tại điểm chạm cho cả lớp mặt cháy và ngọn lửa. Enter/Space dùng vị trí ngày sinh nhật đã cấu hình. Đã bỏ cụm nút thắp lửa/bỏ qua hiệu ứng.
 - Lửa áp dụng chuyển động đi lên, nhỏ dần và mờ dần trong video hướng dẫn hạt lửa (Reddit `4duucilkdh9d1`). Mô phỏng vẫn là thể tích 3D với 128 mẫu theo tia nhìn, nhiễu liên tục, độ lệch lấy mẫu cố định và bỏ qua vùng rỗng để giảm chi phí. Giới hạn tàn lửa 64 hạt tái sử dụng; chơi lại xóa toàn bộ. Mép lửa/giấy dùng chung GLSL; ánh sáng vàng cam tập trung quanh đường cháy và dao động nhẹ.
